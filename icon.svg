@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <defs>
+    <linearGradient id="bgGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#172033" />
+      <stop offset="55%" stop-color="#0d121d" />
+      <stop offset="100%" stop-color="#07090f" />
+    </linearGradient>
+    <radialGradient id="redGlow" cx="50%" cy="48%" r="48%">
+      <stop offset="0%" stop-color="#ff2a4b" stop-opacity="0.42" />
+      <stop offset="55%" stop-color="#ff4d3b" stop-opacity="0.14" />
+      <stop offset="100%" stop-color="#ff2a4b" stop-opacity="0" />
+    </radialGradient>
+    <radialGradient id="cyanGlow" cx="84%" cy="16%" r="42%">
+      <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.16" />
+      <stop offset="100%" stop-color="#38bdf8" stop-opacity="0" />
+    </radialGradient>
+    <linearGradient id="playGrad" x1="0.1" y1="0.05" x2="0.95" y2="0.95">
+      <stop offset="0%" stop-color="#ff2248" />
+      <stop offset="52%" stop-color="#ff493c" />
+      <stop offset="100%" stop-color="#ff7d30" />
+    </linearGradient>
+    <filter id="playShadow" x="-20%" y="-20%" width="140%" height="140%">
+      <feDropShadow dx="0" dy="14" stdDeviation="18" flood-color="#ff2a4b" flood-opacity="0.34" />
+    </filter>
+    <filter id="pulseGlow" x="-20%" y="-40%" width="140%" height="180%">
+      <feDropShadow dx="0" dy="3" stdDeviation="6" flood-color="#07090f" flood-opacity="0.65" />
+    </filter>
+  </defs>
+
+  <!-- Full-bleed obsidian canvas (iOS applies native squircle mask) -->
+  <rect width="512" height="512" fill="url(#bgGrad)" />
+  <rect width="512" height="512" fill="url(#cyanGlow)" />
+  <circle cx="256" cy="252" r="228" fill="url(#redGlow)" />
+
+  <!-- Subtle inner studio frame accent -->
+  <circle cx="256" cy="256" r="196" fill="none" stroke="#ffffff" stroke-opacity="0.06" stroke-width="3" />
+
+  <!-- Crimson-coral rounded Play emblem -->
+  <path
+    d="M158 134 C158 117 175 107 190 116 L392 238 C406 246 406 266 392 274 L190 396 C175 405 158 395 158 378 Z"
+    fill="url(#playGrad)"
+    filter="url(#playShadow)"
+  />
+
+  <!-- Crisp white live Pulse wave slicing cleanly through the Play emblem -->
+  <path
+    d="M74 264 L178 264 L212 192 L250 326 L284 226 L312 264 L438 264"
+    fill="none"
+    stroke="#ffffff"
+    stroke-width="24"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+    filter="url(#pulseGlow)"
+  />
+</svg>
