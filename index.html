@@ -775,6 +775,127 @@
       background: #ff2a4b;
     }
 
+    .avatar-unread-badge {
+      position: absolute;
+      top: -4px;
+      right: -5px;
+      min-width: 17px;
+      height: 17px;
+      padding: 0 4px;
+      border-radius: 999px;
+      background: linear-gradient(135deg, #0ea5e9, #10b981);
+      color: #ffffff;
+      font-size: 0.62rem;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border: 2px solid var(--bg-surface);
+      line-height: 1;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.45);
+    }
+
+    .avatar-unread-badge.is-live {
+      background: linear-gradient(135deg, #ff2a4b, #f97316);
+      font-size: 0.56rem;
+      letter-spacing: 0.03em;
+      padding: 0 5px;
+    }
+
+    /* Sticky Upward-Scroll Reveal for Channels Bar */
+    .creator-avatar-bar.is-sticky-floating {
+      position: sticky;
+      top: max(6px, env(safe-area-inset-top, 6px));
+      z-index: 34;
+      background: rgba(19, 24, 35, 0.92);
+      -webkit-backdrop-filter: blur(12px);
+      backdrop-filter: blur(12px);
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
+      border-color: var(--border-strong);
+      transition: transform 0.22s ease, opacity 0.22s ease;
+    }
+
+    .creator-avatar-bar.is-sticky-hidden {
+      transform: translateY(-135%);
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    [data-theme="light"] .creator-avatar-bar.is-sticky-floating {
+      background: rgba(255, 255, 255, 0.92);
+    }
+
+    /* Floating Back-to-Top Pill */
+    .back-to-top-pill {
+      position: fixed;
+      right: 14px;
+      bottom: calc(82px + env(safe-area-inset-bottom, 0px));
+      z-index: 41;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 8px 13px;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      font-weight: 800;
+      color: #f8fafc;
+      background: rgba(19, 24, 35, 0.92);
+      -webkit-backdrop-filter: blur(10px);
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(56, 189, 248, 0.45);
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.55);
+      opacity: 0;
+      transform: translateY(14px);
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+    }
+
+    .back-to-top-pill.visible {
+      opacity: 1;
+      transform: translateY(0);
+      pointer-events: auto;
+    }
+
+    @media (min-width: 960px) {
+      .back-to-top-pill {
+        right: 22px;
+        bottom: 24px;
+      }
+    }
+
+    [data-theme="light"] .back-to-top-pill {
+      background: rgba(255, 255, 255, 0.94);
+      color: #0f172a;
+    }
+
+    /* Smart Day Grouping Section Dividers */
+    .day-group-header {
+      grid-column: 1 / -1;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 7px 12px;
+      margin-top: 4px;
+      border-radius: var(--radius-sm);
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid var(--border-subtle);
+      font-size: 0.78rem;
+      font-weight: 800;
+      color: var(--text-primary);
+    }
+
+    .day-group-header .day-group-count {
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      margin-left: 6px;
+    }
+
+    [data-theme="light"] .day-group-header {
+      background: rgba(15, 23, 42, 0.045);
+    }
+
     .avatar-strip-name {
       font-size: 0.68rem;
       font-weight: 700;
@@ -4609,6 +4730,9 @@
       <button type="button" id="miniViewModeBtn" class="btn btn-secondary" data-action="toggle-view-mode" style="padding: 6px 10px; font-size: 0.76rem;">
         &#9638; Grid
       </button>
+      <button type="button" id="miniGroupByDayBtn" class="btn btn-secondary" data-action="toggle-group-by-day" style="padding: 6px 9px; font-size: 0.76rem;" title="Group feed by Day (Live, Today, Yesterday, This Week, Earlier)">
+        &#128197;
+      </button>
       <span id="backlogMeterMini" class="backlog-meter-pill" style="padding: 5px 9px; font-size: 0.74rem;"></span>
       <span id="activeFiltersMiniBadge" class="active-filters-mini-badge" aria-live="polite"></span>
       <button type="button" class="btn btn-secondary" data-action="toggle-top-menu" style="padding: 6px 11px; font-size: 0.78rem; margin-left: auto;">
@@ -4708,6 +4832,10 @@
 
           <button type="button" id="viewModeToggleBtn" class="toggle-chip" data-action="toggle-view-mode" title="Cycle Grid cards, Compact list, and Zen text-only headline mode (Shortcut: V)">
             &#9638; Grid
+          </button>
+
+          <button type="button" id="groupByDayToggleBtn" class="toggle-chip" data-action="toggle-group-by-day" title="Group feed under Live, Today, Yesterday, This Week &amp; Earlier headers">
+            &#128197; Group Days
           </button>
 
           <button type="button" id="autoHideToggleBtn" class="toggle-chip active" data-action="toggle-auto-hide" title="Latest hides a creator immediately after you watch their newest upload; Smart keeps them visible if older recent uploads are still unwatched">
@@ -5142,6 +5270,9 @@
         </button>
         <button type="button" id="toggleWakeLockBtn" class="player-mode-btn active" data-action="toggle-wake-lock" title="Keep screen awake while watching in the app">
           &#9728;&#65039; Awake
+        </button>
+        <button type="button" id="toggleAutoWatched85Btn" class="player-mode-btn active" data-action="toggle-auto-watched-85" title="Automatically mark video Watched once you pass 85% playback">
+          &#10003; Auto-85%
         </button>
         <button type="button" id="toggleAudioOnlyBtn" class="player-mode-btn" data-action="toggle-audio-only" title="Dim video for podcast or ambient listening">
           &#127911; Audio-Only
@@ -5747,6 +5878,11 @@
     </div>
   </div>
 
+  <!-- Floating Back-to-Top Pill -->
+  <button type="button" id="backToTopBtn" class="back-to-top-pill" data-action="scroll-to-top" aria-label="Scroll back to top">
+    &uarr; Top
+  </button>
+
   <!-- Floating Bottom Mobile Thumb Dock -->
   <nav class="mobile-thumb-dock" aria-label="Mobile quick actions">
     <button type="button" class="dock-btn" data-action="smart-sync">
@@ -6273,6 +6409,8 @@
           autoSkipSponsors: true,
           autoPlayNext: true,
           keepScreenAwake: true,
+          autoMarkWatched85: true,
+          groupByDay: false,
           enableDeArrow: false,
           vipAutoQueue: false,
           theme: 'slate',
@@ -6326,6 +6464,7 @@
           isPlaying: true,
           playbackRate: 1,
           appliedRateForVideo: false,
+          autoMarkedWatchedForVideo: false,
           autoSkippedKeys: {},
           upNextTimer: null,
           upNextSecondsLeft: 0,
@@ -6768,6 +6907,8 @@
           autoSkipSponsors: savedSettings.autoSkipSponsors !== false,
           autoPlayNext: savedSettings.autoPlayNext !== false,
           keepScreenAwake: savedSettings.keepScreenAwake !== false,
+          autoMarkWatched85: savedSettings.autoMarkWatched85 !== false,
+          groupByDay: Boolean(savedSettings.groupByDay),
           enableDeArrow: Boolean(savedSettings.enableDeArrow),
           vipAutoQueue: Boolean(savedSettings.vipAutoQueue),
           theme: savedSettings.theme || 'slate',
@@ -11187,6 +11328,7 @@
         appState.playerState.isPlaying = true;
         appState.playerState.autoSkippedKeys = {};
         appState.playerState.appliedRateForVideo = false;
+        appState.playerState.autoMarkedWatchedForVideo = false;
         const preferredRate = Number(creator?.playbackSpeed || 1);
         appState.playerState.playbackRate = [1, 1.25, 1.5, 1.75, 2].includes(preferredRate) ? preferredRate : 1;
         cancelUpNextCountdown();
@@ -11194,6 +11336,11 @@
         syncPlayerFeatureButtons();
         updateMiniPlayerUI();
         acquirePlayerWakeLock();
+        updatePlayerMediaSession({
+          title: title || 'Watch Video',
+          creatorName: resolvedCreatorName || 'YouTube Creator',
+          thumbnailUrl: creator ? getEffectiveThumbUrl(creator) : ''
+        });
         card.classList.toggle('is-audio-only', appState.playerState.isAudioOnly);
         card.classList.toggle('is-split-notes', appState.playerState.isSplitNotes);
         audioBtn.classList.toggle('active', appState.playerState.isAudioOnly);
@@ -11430,6 +11577,89 @@
         if (autoNextBtn) autoNextBtn.classList.toggle('active', Boolean(appState.settings.autoPlayNext));
         const wakeBtn = document.getElementById('toggleWakeLockBtn');
         if (wakeBtn) wakeBtn.classList.toggle('active', Boolean(appState.settings.keepScreenAwake));
+        const auto85Btn = document.getElementById('toggleAutoWatched85Btn');
+        if (auto85Btn) auto85Btn.classList.toggle('active', Boolean(appState.settings.autoMarkWatched85));
+      }
+
+      function updatePlayerMediaSession({ title, creatorName, thumbnailUrl }) {
+        if (typeof navigator === 'undefined' || !('mediaSession' in navigator) || typeof MediaMetadata === 'undefined') return;
+        try {
+          const artwork = [];
+          if (thumbnailUrl) {
+            artwork.push({ src: thumbnailUrl, sizes: '480x360', type: 'image/jpeg' });
+          }
+          artwork.push({ src: './icon-512.png', sizes: '512x512', type: 'image/png' });
+          navigator.mediaSession.metadata = new MediaMetadata({
+            title: title || 'CreatorPulse Video',
+            artist: creatorName || 'CreatorPulse',
+            album: 'CreatorPulse',
+            artwork
+          });
+          navigator.mediaSession.playbackState = 'playing';
+          const safeHandler = (action, fn) => {
+            try { navigator.mediaSession.setActionHandler(action, fn); } catch {}
+          };
+          safeHandler('play', () => {
+            sendPlayerCommand('playVideo', []);
+            appState.playerState.isPlaying = true;
+            updateMiniPlayerUI();
+            acquirePlayerWakeLock();
+          });
+          safeHandler('pause', () => {
+            sendPlayerCommand('pauseVideo', []);
+            appState.playerState.isPlaying = false;
+            updateMiniPlayerUI();
+            releasePlayerWakeLock();
+          });
+          safeHandler('seekbackward', () => seekPlayerRelative(-15));
+          safeHandler('seekforward', () => seekPlayerRelative(30));
+          safeHandler('nexttrack', () => {
+            if (appState.watchQueue.length > 0) playNextInQueue();
+          });
+        } catch {}
+      }
+
+      function clearPlayerMediaSession() {
+        if (typeof navigator === 'undefined' || !('mediaSession' in navigator)) return;
+        try {
+          navigator.mediaSession.playbackState = 'none';
+          navigator.mediaSession.metadata = null;
+        } catch {}
+      }
+
+      function checkAutoMarkWatchedAt85(currentSecs) {
+        if (!appState.settings.autoMarkWatched85) return;
+        if (appState.playerState.autoMarkedWatchedForVideo) return;
+        const vidId = appState.playerState.currentVideoId;
+        const dur = Number(appState.playerState.currentDurationSecs || 0);
+        if (!vidId || dur < 15) return;
+        if (currentSecs / dur < 0.85) return;
+
+        appState.playerState.autoMarkedWatchedForVideo = true;
+        const creatorId = appState.playerState.currentCreatorId;
+        const creator = appState.creators.find((c) => c.id === creatorId);
+        const wasVidWatched = Boolean(appState.watchedVideoIds[vidId]);
+        const wasCreatorWatched = Boolean(creator && appState.watched[creator.id]);
+        const matchesPrimary = Boolean(creator && creator.video?.videoId === vidId);
+
+        if (wasVidWatched && (!matchesPrimary || wasCreatorWatched)) return;
+
+        appState.watchedVideoIds[vidId] = true;
+        if (matchesPrimary) {
+          appState.watched[creator.id] = true;
+        }
+        if (appState.playbackPositions[vidId]) {
+          delete appState.playbackPositions[vidId];
+          persistPositions();
+        }
+        persistWatched();
+        renderGrid();
+        showToast('✓ Auto-marked watched (85%)', () => {
+          if (!wasVidWatched) delete appState.watchedVideoIds[vidId];
+          if (matchesPrimary && !wasCreatorWatched) delete appState.watched[creator.id];
+          persistWatched();
+          renderGrid();
+        });
       }
 
       function setPlayerPlaybackSpeed(rate, notify = true) {
@@ -11595,6 +11825,7 @@
               appState.playerState.liveCurrentTime = msg.info.currentTime;
               updateMiniPlayerUI();
               checkSponsorBlockAutoSkip(msg.info.currentTime);
+              checkAutoMarkWatchedAt85(msg.info.currentTime);
               const now = Date.now();
               if (appState.playerState.currentVideoId && now - lastPosPersistAt > 5000) {
                 lastPosPersistAt = now;
@@ -11618,6 +11849,7 @@
                 cancelUpNextCountdown();
                 updateMiniPlayerUI();
                 acquirePlayerWakeLock();
+                try { if ('mediaSession' in navigator) navigator.mediaSession.playbackState = 'playing'; } catch {}
                 if (!appState.playerState.appliedRateForVideo && appState.playerState.playbackRate !== 1) {
                   appState.playerState.appliedRateForVideo = true;
                   sendPlayerCommand('setPlaybackRate', [appState.playerState.playbackRate]);
@@ -11626,10 +11858,13 @@
                 appState.playerState.isPlaying = false;
                 updateMiniPlayerUI();
                 releasePlayerWakeLock();
+                try { if ('mediaSession' in navigator) navigator.mediaSession.playbackState = 'paused'; } catch {}
               } else if (st === 0) {
                 appState.playerState.isPlaying = false;
                 updateMiniPlayerUI();
                 releasePlayerWakeLock();
+                try { if ('mediaSession' in navigator) navigator.mediaSession.playbackState = 'none'; } catch {}
+                checkAutoMarkWatchedAt85(appState.playerState.currentDurationSecs || 99999);
                 startUpNextCountdown();
               }
             }
@@ -11802,6 +12037,7 @@
         clearPlayerABLoop();
         cancelUpNextCountdown();
         releasePlayerWakeLock();
+        clearPlayerMediaSession();
         appState.playerState.isQueuePlaying = false;
         appState.playerState.isMinimized = false;
         appState.playerState.isTheater = false;
@@ -11847,6 +12083,7 @@
           let startY = 0;
           let tracking = false;
           el.addEventListener('touchstart', (e) => {
+            if (appState.playerState.isMinimized) return;
             if (!e.touches || e.touches.length !== 1) return;
             if (e.target.closest('button, a')) return;
             startY = e.touches[0].clientY;
@@ -11881,6 +12118,77 @@
           }, { passive: true });
           el.addEventListener('touchcancel', () => finishDrag(startY), { passive: true });
         });
+      })();
+
+      // Horizontal Swipe-to-Dismiss gesture on Minimized Floating Mini-Player (with Undo)
+      (function initMiniPlayerSwipeDismiss() {
+        const card = document.getElementById('playerModalCard');
+        if (!card) return;
+        let startX = 0;
+        let startY = 0;
+        let swiping = false;
+        let lastDx = 0;
+
+        card.addEventListener('touchstart', (e) => {
+          if (!appState.playerState.isMinimized) return;
+          if (!e.touches || e.touches.length !== 1) return;
+          if (e.target.closest('button, a')) return;
+          startX = e.touches[0].clientX;
+          startY = e.touches[0].clientY;
+          lastDx = 0;
+          swiping = true;
+        }, { passive: true });
+
+        card.addEventListener('touchmove', (e) => {
+          if (!swiping || !appState.playerState.isMinimized || !e.touches || e.touches.length !== 1) return;
+          const dx = e.touches[0].clientX - startX;
+          const dy = e.touches[0].clientY - startY;
+          if (Math.abs(dy) > Math.abs(dx) && Math.abs(dx) < 12) {
+            swiping = false;
+            card.style.transform = '';
+            card.style.opacity = '';
+            return;
+          }
+          lastDx = dx;
+          if (Math.abs(dx) > 10) {
+            card.style.transform = `translateX(${dx}px)`;
+            card.style.opacity = String(Math.max(0.25, 1 - Math.abs(dx) / 220));
+          }
+        }, { passive: true });
+
+        const finishSwipe = () => {
+          if (!swiping) return;
+          swiping = false;
+          card.style.transform = '';
+          card.style.opacity = '';
+          if (Math.abs(lastDx) >= 95 && appState.playerState.isMinimized) {
+            const snapshot = {
+              videoId: appState.playerState.currentVideoId,
+              title: appState.playerState.currentTitle,
+              creatorName: appState.playerState.currentCreatorName,
+              creatorId: appState.playerState.currentCreatorId,
+              externalUrl: appState.playerState.currentExternalUrl,
+              startAudioOnly: appState.playerState.isAudioOnly,
+              isQueueMode: appState.playerState.isQueuePlaying,
+              startSeconds: Math.floor(getEstimatedCurrentPlayerSeconds()),
+              wasTheater: appState.playerState.wasTheaterBeforeMinimize
+            };
+            closePlayerModal();
+            if (snapshot.videoId) {
+              showToast('Mini-player dismissed', () => {
+                openEmbeddedPlayer(snapshot);
+                if (snapshot.wasTheater) setPlayerTheaterMode(true);
+              });
+            }
+          }
+        };
+
+        card.addEventListener('touchend', finishSwipe, { passive: true });
+        card.addEventListener('touchcancel', () => {
+          swiping = false;
+          card.style.transform = '';
+          card.style.opacity = '';
+        }, { passive: true });
       })();
 
       /* -------------------- Reorder Logic -------------------- */
@@ -11965,43 +12273,86 @@
         openModal('customSpaceModal');
       }
 
+      function getCreatorUnreadCount(c) {
+        let count = 0;
+        const primaryId = c.video?.videoId || '';
+        const seen = new Set();
+        const zeroShorts = Boolean(appState.settings.zeroShorts);
+        if (!appState.watched[c.id] && !(zeroShorts && normalizeFormat(c) === 'short')) {
+          count += 1;
+          if (primaryId) seen.add(primaryId);
+        }
+        const extras = [
+          ...(Array.isArray(c.recentVideos) ? c.recentVideos : []),
+          ...(zeroShorts ? [] : Array.isArray(c.recentShorts) ? c.recentShorts : [])
+        ];
+        for (const r of extras) {
+          if (!r || !r.videoId || seen.has(r.videoId)) continue;
+          if (r.videoId === primaryId && appState.watched[c.id]) continue;
+          if (!appState.watchedVideoIds[r.videoId]) {
+            seen.add(r.videoId);
+            count += 1;
+          }
+        }
+        return count;
+      }
+
       function renderCreatorAvatarBar() {
         const bar = document.getElementById('creatorAvatarBar');
         if (!bar) return;
-        const visible = appState.creators.filter((c) => !isCreatorSnoozed(c.id) && matchesActiveSpace(c));
+        const visible = appState.creators
+          .filter((c) => !isCreatorSnoozed(c.id) && matchesActiveSpace(c))
+          .map((c) => {
+            const isLive = normalizeFormat(c) === 'live';
+            const unread = getCreatorUnreadCount(c);
+            const isFresh = isFreshUpload(c) && !appState.watched[c.id];
+            const priority = isLive ? 0 : isFresh ? 1 : unread > 0 ? 2 : 3;
+            return { c, isLive, unread, priority };
+          })
+          .sort((a, b) => {
+            if (a.priority !== b.priority) return a.priority - b.priority;
+            return compareCreatorsByNewest(a.c, b.c);
+          });
+
+        const totalUnreadCreators = visible.filter((x) => x.unread > 0 || x.isLive).length;
         const allItem = `
           <button
             type="button"
             class="avatar-strip-item ${!appState.selectedAvatarCreatorId ? 'active' : ''}"
             data-action="select-avatar-creator"
             data-id=""
-            title="Show all creators"
+            title="Show all creators (${totalUnreadCreators} active)"
           >
             <div class="avatar-strip-ring">
               <div class="avatar-strip-img" style="background: linear-gradient(135deg, #38bdf8, #a855f7);">ALL</div>
+              ${totalUnreadCreators > 0 ? `<span class="avatar-unread-badge">${totalUnreadCreators > 99 ? '99+' : totalUnreadCreators}</span>` : ''}
             </div>
             <span class="avatar-strip-name">All (${visible.length})</span>
           </button>
         `;
         const itemsHtml = visible
-          .map((c) => {
+          .map(({ c, isLive, unread }) => {
             const isSelected = appState.selectedAvatarCreatorId === c.id;
-            const isLive = normalizeFormat(c) === 'live';
-            const isWatched = Boolean(appState.watched[c.id]);
+            const isWatched = unread === 0 && !isLive;
             const ringCls = isLive ? 'is-live-ring' : isWatched ? 'is-watched-ring' : 'has-unwatched';
+            const badgeHtml = isLive
+              ? '<span class="avatar-unread-badge is-live">LIVE</span>'
+              : unread > 0
+              ? `<span class="avatar-unread-badge">${unread > 9 ? '9+' : unread}</span>`
+              : '';
             return `
               <button
                 type="button"
                 class="avatar-strip-item ${ringCls} ${isSelected ? 'active' : ''}"
                 data-action="select-avatar-creator"
                 data-id="${esc(c.id)}"
-                title="${esc(c.name)} — Click to load 50+ videos"
+                title="${esc(c.name)}${unread > 0 ? ` (${unread} unwatched)` : ''} — Click to load 50+ videos"
               >
                 <div class="avatar-strip-ring">
                   <div class="avatar-strip-img" style="background: ${getAvatarGradient(c.name)};">
                     ${c.avatarUrl ? `<img src="${esc(c.avatarUrl)}" alt="${esc(c.name)}" loading="lazy" />` : esc(getInitials(c.name))}
                   </div>
-                  ${isLive ? '<span class="avatar-strip-dot live"></span>' : !isWatched ? '<span class="avatar-strip-dot"></span>' : ''}
+                  ${badgeHtml}
                 </div>
                 <span class="avatar-strip-name">${esc(c.name)}</span>
               </button>
@@ -12683,7 +13034,14 @@
         const autoHideBtn = document.getElementById('autoHideToggleBtn');
         const viewModeBtn = document.getElementById('viewModeToggleBtn');
         const miniViewModeBtn = document.getElementById('miniViewModeBtn');
+        const groupDayBtn = document.getElementById('groupByDayToggleBtn');
+        const miniGroupDayBtn = document.getElementById('miniGroupByDayBtn');
         const sortSelect = document.getElementById('sortSelect');
+        if (groupDayBtn) groupDayBtn.classList.toggle('active', Boolean(appState.settings.groupByDay));
+        if (miniGroupDayBtn) {
+          miniGroupDayBtn.style.borderColor = appState.settings.groupByDay ? 'rgba(56, 189, 248, 0.55)' : '';
+          miniGroupDayBtn.style.background = appState.settings.groupByDay ? 'rgba(56, 189, 248, 0.18)' : '';
+        }
 
         if (grid) {
           grid.classList.toggle('is-compact-list', appState.viewMode === 'compact');
@@ -12960,8 +13318,60 @@
           appState.kbFocusIndex = list.length - 1;
         }
 
+        const dayBucketsMeta = {
+          live: { order: 0, label: '&#128308; Live Now' },
+          today: { order: 1, label: '&#9728;&#65039; Today' },
+          yesterday: { order: 2, label: '&#127769; Yesterday' },
+          week: { order: 3, label: '&#128197; This Week' },
+          earlier: { order: 4, label: '&#128450;&#65039; Earlier (7d+)' }
+        };
+        const nowDayStart = new Date();
+        nowDayStart.setHours(0, 0, 0, 0);
+        const todayMs = nowDayStart.getTime();
+        const yesterdayMs = todayMs - 86400000;
+        const weekMs = todayMs - 6 * 86400000;
+
+        const getDayBucketKey = (creator) => {
+          if (normalizeFormat(creator) === 'live') return 'live';
+          const ts = Date.parse(creator.video?.publishedAt || '');
+          if (Number.isNaN(ts)) return 'earlier';
+          if (ts >= todayMs) return 'today';
+          if (ts >= yesterdayMs) return 'yesterday';
+          if (ts >= weekMs) return 'week';
+          return 'earlier';
+        };
+
+        const groupByDayEnabled = Boolean(appState.settings.groupByDay);
+        const bucketCounts = {};
+        if (groupByDayEnabled) {
+          list = list
+            .map((c, idx) => ({ c, idx, b: getDayBucketKey(c) }))
+            .sort((a, b) => {
+              const d = dayBucketsMeta[a.b].order - dayBucketsMeta[b.b].order;
+              return d !== 0 ? d : a.idx - b.idx;
+            })
+            .map((x) => {
+              bucketCounts[x.b] = (bucketCounts[x.b] || 0) + 1;
+              return x.c;
+            });
+        }
+        let lastRenderedBucket = '';
+
         grid.innerHTML = list
           .map((c, visualIdx) => {
+            let dayHeaderHtml = '';
+            if (groupByDayEnabled) {
+              const bKey = getDayBucketKey(c);
+              if (bKey !== lastRenderedBucket) {
+                lastRenderedBucket = bKey;
+                const bInfo = dayBucketsMeta[bKey];
+                const catchUpBtn =
+                  bKey === 'earlier'
+                    ? `<button type="button" class="btn btn-secondary" style="padding: 4px 10px; font-size: 0.72rem;" data-action="mark-older-7d-watched">&#10003; Catch Up (Mark &gt;7d Watched)</button>`
+                    : '';
+                dayHeaderHtml = `<div class="day-group-header"><div><span>${bInfo.label}</span><span class="day-group-count">(${bucketCounts[bKey] || 0})</span></div>${catchUpBtn}</div>`;
+              }
+            }
             const globalIdx = appState.creators.findIndex((item) => item.id === c.id);
             const fmt = normalizeFormat(c);
             const isLive = fmt === 'live';
@@ -13102,6 +13512,7 @@
                 : '';
 
             return `
+              ${dayHeaderHtml}
               <article
                 class="creator-card ${visualIdx === appState.kbFocusIndex ? 'is-kb-focused' : ''} ${breakout.isBreakout ? 'is-breakout' : ''} ${isFresh ? 'is-fresh-24h' : ''} ${isFavorite ? 'is-favorite' : ''} ${isLive ? 'is-live' : ''} ${isWatched ? 'is-watched' : ''}"
                 data-creator-id="${esc(c.id)}"
@@ -13694,6 +14105,49 @@
         } else if (action === 'cancel-up-next') {
           cancelUpNextCountdown();
           showToast('Up Next canceled');
+        } else if (action === 'toggle-auto-watched-85') {
+          appState.settings.autoMarkWatched85 = !appState.settings.autoMarkWatched85;
+          persistSettings();
+          syncPlayerFeatureButtons();
+          showToast(appState.settings.autoMarkWatched85 ? '✓ Auto-Mark Watched at 85% ON' : '✓ Auto-Mark Watched at 85% OFF');
+        } else if (action === 'toggle-group-by-day') {
+          appState.settings.groupByDay = !appState.settings.groupByDay;
+          persistSettings();
+          renderGrid();
+          showToast(appState.settings.groupByDay ? '📅 Grouped feed by day' : 'Feed grouping off');
+        } else if (action === 'mark-older-7d-watched') {
+          const cutoffMs = Date.now() - 7 * 86400000;
+          const newlyMarkedCreatorIds = [];
+          const newlyMarkedVidIds = [];
+          appState.creators.forEach((c) => {
+            if (normalizeFormat(c) === 'live' || appState.watched[c.id]) return;
+            const ts = Date.parse(c.video?.publishedAt || '');
+            if (!Number.isNaN(ts) && ts < cutoffMs) {
+              appState.watched[c.id] = true;
+              newlyMarkedCreatorIds.push(c.id);
+              if (c.video?.videoId && !appState.watchedVideoIds[c.video.videoId]) {
+                appState.watchedVideoIds[c.video.videoId] = true;
+                newlyMarkedVidIds.push(c.video.videoId);
+              }
+            }
+          });
+          if (newlyMarkedCreatorIds.length === 0) {
+            showToast('No unwatched videos older than 7 days');
+          } else {
+            persistWatched();
+            renderGrid();
+            showToast(
+              `✓ Marked ${newlyMarkedCreatorIds.length} older ${newlyMarkedCreatorIds.length === 1 ? 'video' : 'videos'} watched`,
+              () => {
+                newlyMarkedCreatorIds.forEach((cid) => delete appState.watched[cid]);
+                newlyMarkedVidIds.forEach((vid) => delete appState.watchedVideoIds[vid]);
+                persistWatched();
+                renderGrid();
+              }
+            );
+          }
+        } else if (action === 'scroll-to-top') {
+          window.scrollTo({ top: 0, behavior: 'smooth' });
         } else if (action === 'append-search-cmd') {
           const cmd = actionEl.dataset.cmd || '';
           const searchInp = document.getElementById('searchInput');
@@ -15565,6 +16019,64 @@
           }
         });
       })();
+
+      // Smooth Upward-Scroll Sticky Channels Bar Reveal & Floating Back-to-Top Pill
+      (function initScrollUX() {
+        const avatarBar = document.getElementById('creatorAvatarBar');
+        const backBtn = document.getElementById('backToTopBtn');
+        let lastY = window.scrollY || 0;
+        let ticking = false;
+
+        const onScroll = () => {
+          ticking = false;
+          const y = window.scrollY || 0;
+          const dy = y - lastY;
+
+          if (backBtn) {
+            backBtn.classList.toggle('visible', y > 420);
+          }
+
+          if (avatarBar) {
+            if (y <= 150) {
+              avatarBar.classList.remove('is-sticky-floating', 'is-sticky-hidden');
+            } else {
+              avatarBar.classList.add('is-sticky-floating');
+              if (dy > 14 && y > 260) {
+                avatarBar.classList.add('is-sticky-hidden');
+              } else if (dy < -10) {
+                avatarBar.classList.remove('is-sticky-hidden');
+              }
+            }
+          }
+          lastY = y;
+        };
+
+        window.addEventListener(
+          'scroll',
+          () => {
+            if (!ticking) {
+              ticking = true;
+              window.requestAnimationFrame(onScroll);
+            }
+          },
+          { passive: true }
+        );
+      })();
+
+      // Register Offline-First PWA Service Worker on HTTPS/localhost
+      function registerPwaServiceWorker() {
+        if (
+          typeof navigator === 'undefined' ||
+          !('serviceWorker' in navigator) ||
+          !/^https?:$/i.test(window.location.protocol)
+        ) {
+          return;
+        }
+        window.addEventListener('load', () => {
+          navigator.serviceWorker.register('./sw.js').catch(() => {});
+        });
+      }
+      registerPwaServiceWorker();
 
       if (document.readyState === 'loading') {
         document.addEventListener('DOMContentLoaded', bootDashboard);
