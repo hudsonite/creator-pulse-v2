@@ -3109,6 +3109,96 @@
       }
     }
 
+    /* Portrait Mobile & Tablet Theater Mode: keep true 16:9 for landscape videos (no 9:16 thumbnail stretching!), 9:16 for Shorts */
+    @media (max-width: 1024px) and (orientation: portrait) {
+      .player-modal-backdrop.is-theater .player-modal-card {
+        background: #000000;
+        padding: max(10px, env(safe-area-inset-top, 10px)) 6px max(12px, env(safe-area-inset-bottom, 12px));
+      }
+
+      .player-modal-backdrop.is-theater .theater-exit-bar,
+      .player-modal-backdrop.is-theater .player-secondary-controls,
+      .player-modal-backdrop.is-theater .player-utility-bar,
+      .player-modal-backdrop.is-theater .player-drawer-pills {
+        padding-left: 6px;
+        padding-right: 6px;
+      }
+
+      .player-modal-backdrop.is-theater .player-video-col {
+        justify-content: center;
+      }
+
+      .player-modal-backdrop.is-theater .player-frame-wrap {
+        aspect-ratio: 16 / 9;
+        flex: 0 0 auto;
+        height: auto;
+        min-height: 0;
+        width: 100%;
+        border-radius: 6px;
+        border-color: rgba(255, 255, 255, 0.08);
+      }
+
+      .player-modal-backdrop.is-theater .player-modal-card.is-short-video .player-frame-wrap {
+        aspect-ratio: 9 / 16;
+        flex: 1;
+        height: 100%;
+        max-height: 78dvh;
+        width: auto;
+        max-width: 100%;
+        margin: 0 auto;
+        border-radius: var(--radius-md);
+      }
+    }
+
+    /* True OLED Pocket Blackout Dimmer Overlay (Saves OLED battery & prevents pocket taps while audio plays) */
+    .pocket-blackout-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 95;
+      background: #000000;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      padding: 24px;
+      text-align: center;
+      touch-action: manipulation;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    .pocket-blackout-overlay.open {
+      display: flex;
+    }
+
+    .pocket-blackout-title {
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: rgba(255, 255, 255, 0.28);
+      max-width: 280px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .pocket-blackout-hint {
+      font-size: 0.74rem;
+      font-weight: 600;
+      color: rgba(255, 255, 255, 0.22);
+      padding: 6px 14px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .btn:active,
+    .player-mode-btn:active,
+    .player-drawer-pill:active,
+    .theater-exit-pill:active,
+    .spotlight-budget-btn:active {
+      transform: scale(0.97);
+    }
+
     .player-modal-card.is-audio-only .player-frame-wrap {
       aspect-ratio: auto;
       height: 132px;
@@ -5277,6 +5367,9 @@
         <button type="button" id="toggleAudioOnlyBtn" class="player-mode-btn" data-action="toggle-audio-only" title="Dim video for podcast or ambient listening">
           &#127911; Audio-Only
         </button>
+        <button type="button" id="openPocketDimBtn" class="player-mode-btn" data-action="open-pocket-dim" title="Pure OLED black screen dimmer — saves battery &amp; blocks pocket taps while audio plays">
+          &#127761; Pocket Dim
+        </button>
         <button type="button" id="toggleSplitNotesBtn" class="player-mode-btn" data-action="toggle-split-notes" title="Side-by-side Watch + Live Notes &amp; Checklist split view">
           &#128221; Notes
         </button>
@@ -5379,7 +5472,7 @@
               </div>
             </div>
           </div>
-          <!-- Streamlined Below-Video Expandable Pills (Chapters, Pin, More, Open in YouTube) -->
+          <!-- Streamlined Below-Video Expandable Pills (Chapters, Pin, More, YT App Handoff) -->
           <div id="playerDrawerPills" class="player-drawer-pills" aria-label="Video extras">
             <button type="button" id="togglePlayerChaptersBtn" class="player-drawer-pill" data-action="toggle-player-chapters" aria-expanded="false" style="display: none;">
               &#128209; Chapters (<span id="playerChaptersCount">0</span>) &#9662;
@@ -5390,9 +5483,9 @@
             <button type="button" id="togglePlayerMoreBtn" class="player-drawer-pill" data-action="toggle-player-more" aria-expanded="false" style="display: none;">
               &#9654; More (<span id="playerMoreCount">0</span>) &#9662;
             </button>
-            <a id="playerQuickYouTubeLink" href="#" target="_blank" rel="noopener noreferrer" class="player-drawer-pill" style="margin-left: auto;">
-              YouTube &#8599;
-            </a>
+            <button type="button" id="playerQuickYouTubeLink" class="player-drawer-pill" data-action="open-in-yt-app-now" style="margin-left: auto;" title="Hand off to the YouTube app at your exact current timestamp (ad-free Premium &amp; screen-off background audio)">
+              &#128241; YT App &#8599;
+            </button>
           </div>
           <!-- Feature 8: SponsorBlock Community Skip Markers -->
           <div id="sponsorBlockBar" class="sponsorblock-bar" aria-label="SponsorBlock skip segments"></div>
@@ -5906,6 +5999,12 @@
       <span>Menu</span>
     </button>
   </nav>
+
+  <!-- True OLED Pocket Blackout Dimmer Overlay -->
+  <div id="pocketBlackoutOverlay" class="pocket-blackout-overlay" role="dialog" aria-modal="true" aria-label="OLED Pocket Dimmer Mode">
+    <div id="pocketBlackoutTitle" class="pocket-blackout-title">Audio playing...</div>
+    <div class="pocket-blackout-hint">Double-tap anywhere to wake screen</div>
+  </div>
 
   <!-- Toast Notification -->
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
@@ -11341,6 +11440,11 @@
           creatorName: resolvedCreatorName || 'YouTube Creator',
           thumbnailUrl: creator ? getEffectiveThumbUrl(creator) : ''
         });
+        const isShortVideo =
+          String(resolvedUrl || '').includes('/shorts/') ||
+          Boolean(creator && creator.video?.videoId === videoId && normalizeFormat(creator) === 'short') ||
+          Boolean(creator && Array.isArray(creator.recentShorts) && creator.recentShorts.some((s) => s.videoId === videoId));
+        card.classList.toggle('is-short-video', isShortVideo);
         card.classList.toggle('is-audio-only', appState.playerState.isAudioOnly);
         card.classList.toggle('is-split-notes', appState.playerState.isSplitNotes);
         audioBtn.classList.toggle('active', appState.playerState.isAudioOnly);
@@ -11372,9 +11476,11 @@
           theaterInlineEl.textContent = `${resolvedCreatorName ? resolvedCreatorName + ' — ' : ''}${title || 'Watch Video'}`;
         }
         document.getElementById('audioOverlayTitle').textContent = `${resolvedCreatorName ? resolvedCreatorName + ' — ' : ''}${title || 'Audio Stream'}`;
+        const pocketTitleEl = document.getElementById('pocketBlackoutTitle');
+        if (pocketTitleEl) {
+          pocketTitleEl.textContent = `${resolvedCreatorName ? resolvedCreatorName + ' — ' : ''}${title || 'Audio playing...'}`;
+        }
         document.getElementById('playerExternalLink').href = resolvedUrl;
-        const quickYtLink = document.getElementById('playerQuickYouTubeLink');
-        if (quickYtLink) quickYtLink.href = resolvedUrl;
 
         const chLink = document.getElementById('playerChannelLink');
         if (creator) {
@@ -12052,6 +12158,7 @@
         mountYouTubeEmbedIframe('about:blank');
         const backdrop = document.getElementById('playerModal');
         if (backdrop) backdrop.classList.remove('open', 'is-minimized', 'is-theater');
+        document.getElementById('pocketBlackoutOverlay')?.classList.remove('open');
         document.getElementById('toggleTheaterBtn')?.classList.remove('active');
         if (appState.playerState.pushedHistory) {
           appState.playerState.pushedHistory = false;
@@ -14148,6 +14255,28 @@
           }
         } else if (action === 'scroll-to-top') {
           window.scrollTo({ top: 0, behavior: 'smooth' });
+        } else if (action === 'open-in-yt-app-now') {
+          const vidId = appState.playerState.currentVideoId;
+          const secs = Math.floor(getEstimatedCurrentPlayerSeconds());
+          sendPlayerCommand('pauseVideo', []);
+          appState.playerState.isPlaying = false;
+          updateMiniPlayerUI();
+          if (vidId) {
+            savePlaybackPosition(vidId, secs);
+            const targetUrl = secs >= 3
+              ? `https://youtu.be/${encodeURIComponent(vidId)}?t=${secs}`
+              : `https://youtu.be/${encodeURIComponent(vidId)}`;
+            window.open(targetUrl, '_blank', 'noopener,noreferrer');
+            showToast(secs >= 3 ? `📱 Opening YouTube app at ${formatSecondsClock(secs)}` : '📱 Opening in YouTube app');
+          } else if (appState.playerState.currentExternalUrl) {
+            window.open(appState.playerState.currentExternalUrl, '_blank', 'noopener,noreferrer');
+          }
+        } else if (action === 'open-pocket-dim') {
+          const overlay = document.getElementById('pocketBlackoutOverlay');
+          if (overlay) {
+            overlay.classList.add('open');
+            acquirePlayerWakeLock();
+          }
         } else if (action === 'append-search-cmd') {
           const cmd = actionEl.dataset.cmd || '';
           const searchInp = document.getElementById('searchInput');
@@ -16077,6 +16206,26 @@
         });
       }
       registerPwaServiceWorker();
+
+      // OLED Pocket Blackout Dimmer: double-tap (or Escape) wakes screen safely while blocking stray pocket taps
+      (function initPocketBlackoutListener() {
+        const overlay = document.getElementById('pocketBlackoutOverlay');
+        if (!overlay) return;
+        let lastTapAt = 0;
+        const wake = () => overlay.classList.remove('open');
+        overlay.addEventListener('click', () => {
+          const now = Date.now();
+          if (now - lastTapAt < 420) {
+            lastTapAt = 0;
+            wake();
+          } else {
+            lastTapAt = now;
+          }
+        });
+        document.addEventListener('keydown', (e) => {
+          if (e.key === 'Escape' && overlay.classList.contains('open')) wake();
+        });
+      })();
 
       if (document.readyState === 'loading') {
         document.addEventListener('DOMContentLoaded', bootDashboard);
