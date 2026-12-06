@@ -2344,7 +2344,7 @@
     }
 
     .player-modal-backdrop.is-minimized {
-      inset: auto 12px 72px 12px;
+      inset: auto 12px calc(76px + env(safe-area-inset-bottom, 0px)) 12px;
       background: transparent;
       -webkit-backdrop-filter: none;
       backdrop-filter: none;
@@ -2369,6 +2369,10 @@
       box-shadow: 0 16px 40px rgba(0, 0, 0, 0.8);
     }
 
+    .player-modal-backdrop.is-minimized .player-title-tap-area {
+      cursor: pointer;
+    }
+
     .player-modal-backdrop.is-minimized .player-frame-wrap {
       height: 0 !important;
       aspect-ratio: auto !important;
@@ -2376,11 +2380,37 @@
       overflow: hidden;
     }
 
+    .mini-expand-btn {
+      display: none;
+      align-items: center;
+      gap: 4px;
+      padding: 7px 11px;
+      border-radius: 8px;
+      font-size: 0.78rem;
+      font-weight: 800;
+      background: rgba(168, 85, 247, 0.28);
+      border: 1px solid rgba(168, 85, 247, 0.6);
+      color: #f3e8ff;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .mini-expand-btn:hover,
+    .mini-expand-btn:active {
+      background: rgba(168, 85, 247, 0.44);
+      color: #ffffff;
+    }
+
+    .player-modal-backdrop.is-minimized .mini-expand-btn {
+      display: inline-flex;
+    }
+
     .player-modal-backdrop.is-minimized .player-chapters-box,
     .player-modal-backdrop.is-minimized .player-desc-box,
     .player-modal-backdrop.is-minimized .player-pin-bar,
     .player-modal-backdrop.is-minimized .player-more-creator,
     .player-modal-backdrop.is-minimized #toggleTheaterBtn,
+    .player-modal-backdrop.is-minimized #togglePlayerToolsBtn,
     .player-modal-backdrop.is-minimized #togglePlayerDescBtn,
     .player-modal-backdrop.is-minimized #playerChannelLink,
     .player-modal-backdrop.is-minimized #playerExternalLink {
@@ -4788,13 +4818,16 @@
       </div>
 
       <div class="player-modal-header" id="playerDragHeader">
-        <div style="min-width: 0; flex: 1;">
+        <div class="player-title-tap-area" data-action="expand-minimized-player" style="min-width: 0; flex: 1;" title="Tap to maximize player when minimized">
           <div id="playerCreatorLabel" style="font-size: 0.76rem; color: var(--text-secondary); font-weight: 700;"></div>
           <h2 id="playerModalTitle" style="font-size: 0.98rem; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">Watch Video</h2>
         </div>
         <div class="player-controls-group">
           <button type="button" id="nextInQueueBtn" class="player-mode-btn btn-next-queue" data-action="play-next-in-queue" style="display: none;">
             Next &#9197;
+          </button>
+          <button type="button" id="maximizeMiniPlayerBtn" class="mini-expand-btn" data-action="toggle-minimize-player" aria-label="Maximize video player">
+            &#9652; Expand
           </button>
           <button type="button" id="toggleTheaterBtn" class="player-mode-btn" data-action="toggle-theater-mode" title="Expand to full-screen theater view">
             &#9974; Theater
@@ -12920,6 +12953,17 @@
             startAudioOnly: false,
             isQueueMode: false
           });
+        } else if (action === 'expand-minimized-player') {
+          if (appState.playerState.isMinimized) {
+            appState.playerState.isMinimized = false;
+            const backdrop = document.getElementById('playerModal');
+            const minBtn = document.getElementById('toggleMinimizePlayerBtn');
+            backdrop?.classList.remove('is-minimized');
+            if (minBtn) {
+              minBtn.classList.remove('active');
+              minBtn.innerHTML = '&#9662; Minimize';
+            }
+          }
         } else if (action === 'toggle-minimize-player') {
           appState.playerState.isMinimized = !appState.playerState.isMinimized;
           const backdrop = document.getElementById('playerModal');
@@ -12928,6 +12972,7 @@
             appState.playerState.isTheater = false;
             backdrop.classList.remove('is-theater');
             document.getElementById('toggleTheaterBtn')?.classList.remove('active');
+            setPlayerToolsOpen(false);
           }
           backdrop.classList.toggle('is-minimized', appState.playerState.isMinimized);
           if (minBtn) {
