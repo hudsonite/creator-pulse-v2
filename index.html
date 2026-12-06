@@ -2405,6 +2405,281 @@
       display: inline-flex;
     }
 
+    .mini-ctrl-btn {
+      display: none;
+      align-items: center;
+      justify-content: center;
+      min-width: 32px;
+      height: 32px;
+      padding: 0 7px;
+      border-radius: 8px;
+      font-size: 0.76rem;
+      font-weight: 800;
+      color: var(--text-primary);
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid var(--border-subtle);
+      white-space: nowrap;
+      flex-shrink: 0;
+      transition: background 0.14s ease, border-color 0.14s ease;
+    }
+
+    .mini-ctrl-btn:hover,
+    .mini-ctrl-btn:active {
+      background: rgba(255, 255, 255, 0.18);
+      border-color: var(--border-strong);
+    }
+
+    .mini-ctrl-btn.is-play {
+      background: rgba(56, 189, 248, 0.2);
+      border-color: rgba(56, 189, 248, 0.5);
+      color: #e0f2fe;
+      min-width: 34px;
+    }
+
+    .player-modal-backdrop.is-minimized .mini-ctrl-btn {
+      display: inline-flex;
+    }
+
+    @media (max-width: 420px) {
+      .player-modal-backdrop.is-minimized .mini-skip-hide-xs {
+        display: none !important;
+      }
+    }
+
+    .mini-progress-track {
+      display: none;
+      position: relative;
+      width: 100%;
+      height: 3px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.12);
+      overflow: hidden;
+      margin-top: 2px;
+    }
+
+    .player-modal-backdrop.is-minimized .mini-progress-track {
+      display: block;
+    }
+
+    .mini-progress-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #ff2a4b, #38bdf8);
+      transition: width 0.35s linear;
+    }
+
+    /* Up-Next Auto-Play Countdown Overlay inside Video Frame */
+    .up-next-overlay {
+      position: absolute;
+      right: 12px;
+      bottom: 12px;
+      left: 12px;
+      max-width: 360px;
+      margin-left: auto;
+      display: none;
+      flex-direction: column;
+      gap: 8px;
+      padding: 12px 14px;
+      border-radius: var(--radius-md);
+      background: rgba(11, 14, 20, 0.94);
+      -webkit-backdrop-filter: blur(12px);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(56, 189, 248, 0.55);
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.78);
+      z-index: 6;
+    }
+
+    .up-next-overlay.visible {
+      display: flex;
+    }
+
+    .up-next-label {
+      font-size: 0.72rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: #7dd3fc;
+    }
+
+    .up-next-title {
+      font-size: 0.86rem;
+      font-weight: 800;
+      color: #ffffff;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .up-next-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* Quick Mobile Spotlight Search & Instant Watch-Budget Sheet */
+    .spotlight-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 58;
+      background: rgba(4, 6, 10, 0.76);
+      -webkit-backdrop-filter: blur(8px);
+      backdrop-filter: blur(8px);
+      display: none;
+      align-items: flex-start;
+      justify-content: center;
+      padding: max(14px, env(safe-area-inset-top, 14px)) 12px max(16px, env(safe-area-inset-bottom, 16px));
+    }
+
+    .spotlight-backdrop.open {
+      display: flex;
+    }
+
+    .spotlight-sheet {
+      width: 100%;
+      max-width: 560px;
+      max-height: 84dvh;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      padding: 14px;
+      border-radius: var(--radius-lg);
+      background: var(--bg-surface);
+      border: 1px solid var(--border-strong);
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.78);
+      overflow: hidden;
+    }
+
+    .spotlight-input-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .spotlight-input {
+      flex: 1;
+      min-width: 0;
+      padding: 10px 12px;
+      border-radius: var(--radius-md);
+      background: var(--bg-base);
+      border: 1px solid rgba(56, 189, 248, 0.45);
+      color: var(--text-primary);
+      font-size: 0.92rem;
+      outline: none;
+    }
+
+    .spotlight-input:focus {
+      border-color: #38bdf8;
+      box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.22);
+    }
+
+    .spotlight-instant-bar {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: none;
+      padding: 7px 9px;
+      border-radius: var(--radius-sm);
+      background: rgba(168, 85, 247, 0.1);
+      border: 1px solid rgba(168, 85, 247, 0.28);
+    }
+
+    .spotlight-instant-bar::-webkit-scrollbar {
+      display: none;
+    }
+
+    .spotlight-budget-btn {
+      padding: 5px 10px;
+      border-radius: 999px;
+      font-size: 0.74rem;
+      font-weight: 800;
+      background: rgba(168, 85, 247, 0.22);
+      border: 1px solid rgba(168, 85, 247, 0.5);
+      color: #f3e8ff;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .spotlight-budget-btn:hover,
+    .spotlight-budget-btn:active {
+      background: rgba(168, 85, 247, 0.38);
+      color: #ffffff;
+    }
+
+    .spotlight-chips-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: none;
+    }
+
+    .spotlight-chips-row::-webkit-scrollbar {
+      display: none;
+    }
+
+    .spotlight-results {
+      flex: 1;
+      min-height: 0;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      padding-right: 2px;
+    }
+
+    .spotlight-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 9px 10px;
+      border-radius: var(--radius-sm);
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid var(--border-subtle);
+      transition: background 0.14s ease, border-color 0.14s ease;
+    }
+
+    .spotlight-item:hover {
+      background: rgba(56, 189, 248, 0.1);
+      border-color: rgba(56, 189, 248, 0.35);
+    }
+
+    .spotlight-item-meta {
+      min-width: 0;
+      flex: 1;
+    }
+
+    .spotlight-item-title {
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--text-primary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .spotlight-item-sub {
+      font-size: 0.72rem;
+      color: var(--text-secondary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    [data-theme="light"] .spotlight-item {
+      background: rgba(15, 23, 42, 0.04);
+    }
+
+    [data-theme="light"] .spotlight-budget-btn {
+      background: rgba(168, 85, 247, 0.14);
+      color: #6b21a8;
+    }
+
     .player-modal-backdrop.is-minimized .player-chapters-box,
     .player-modal-backdrop.is-minimized .player-desc-box,
     .player-modal-backdrop.is-minimized .player-pin-bar,
@@ -4328,6 +4603,9 @@
       <button type="button" class="btn btn-secondary collapsed-desktop-only" data-action="open-queue-drawer" style="padding: 6px 11px; font-size: 0.78rem;">
         &#128203; Queue (<span id="queueCountBadgeMini">0</span>)
       </button>
+      <button type="button" class="btn btn-secondary collapsed-desktop-only" data-action="open-spotlight-search" style="padding: 6px 11px; font-size: 0.78rem;" title="Quick Search &amp; Instant X-Min Playlist (Cmd/Ctrl+K)">
+        &#128269; Quick Search
+      </button>
       <button type="button" id="miniViewModeBtn" class="btn btn-secondary" data-action="toggle-view-mode" style="padding: 6px 10px; font-size: 0.76rem;">
         &#9638; Grid
       </button>
@@ -4826,6 +5104,15 @@
           <button type="button" id="nextInQueueBtn" class="player-mode-btn btn-next-queue" data-action="play-next-in-queue" style="display: none;">
             Next &#9197;
           </button>
+          <button type="button" class="mini-ctrl-btn mini-skip-hide-xs" data-action="skip-player-time" data-delta="-15" title="Rewind 15s" aria-label="Rewind 15 seconds">
+            -15s
+          </button>
+          <button type="button" id="miniPlayPauseBtn" class="mini-ctrl-btn is-play" data-action="toggle-player-play-pause" title="Play or pause video" aria-label="Play or pause video">
+            &#9208;
+          </button>
+          <button type="button" class="mini-ctrl-btn mini-skip-hide-xs" data-action="skip-player-time" data-delta="30" title="Forward 30s" aria-label="Skip forward 30 seconds">
+            +30s
+          </button>
           <button type="button" id="maximizeMiniPlayerBtn" class="mini-expand-btn" data-action="toggle-minimize-player" aria-label="Maximize video player">
             &#9652; Expand
           </button>
@@ -4843,6 +5130,18 @@
       <div id="playerSecondaryControls" class="player-secondary-controls" aria-label="Player tools">
         <button type="button" id="toggleMinimizePlayerBtn" class="player-mode-btn" data-action="toggle-minimize-player" title="Dock as floating mini-player while browsing">
           &#9662; Minimize
+        </button>
+        <button type="button" id="playerSpeedBtn" class="player-mode-btn" data-action="cycle-player-speed" title="Cycle live playback speed (1x to 2x)">
+          &#9889; 1x
+        </button>
+        <button type="button" id="toggleAutoSkipSbBtn" class="player-mode-btn active" data-action="toggle-autoskip-sb" title="Automatically jump past SponsorBlock sponsor segments hands-free">
+          &#128737; Auto-Skip
+        </button>
+        <button type="button" id="toggleAutoPlayNextBtn" class="player-mode-btn active" data-action="toggle-autoplay-next" title="Automatically advance to the next video in your Watch Queue when finished">
+          &#9197; Auto-Next
+        </button>
+        <button type="button" id="toggleWakeLockBtn" class="player-mode-btn active" data-action="toggle-wake-lock" title="Keep screen awake while watching in the app">
+          &#9728;&#65039; Awake
         </button>
         <button type="button" id="toggleAudioOnlyBtn" class="player-mode-btn" data-action="toggle-audio-only" title="Dim video for podcast or ambient listening">
           &#127911; Audio-Only
@@ -4881,8 +5180,17 @@
         <a id="playerExternalLink" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-secondary" style="padding: 6px 10px; font-size: 0.76rem;">YouTube &#8599;</a>
       </div>
 
-      <!-- Features 2, 3 & 33: Sleep Timer, A-B Loop & 1-5 Star Rating Bar -->
+      <!-- Features 2, 3 & 33: Speed, Sleep Timer, A-B Loop & 1-5 Star Rating Bar -->
       <div class="player-utility-bar">
+        <div class="player-utility-group">
+          <span style="color: var(--text-muted); font-weight: 800;">&#9889; Speed:</span>
+          <button type="button" class="player-mini-pill active" data-action="set-player-speed" data-speed="1">1x</button>
+          <button type="button" class="player-mini-pill" data-action="set-player-speed" data-speed="1.25">1.25x</button>
+          <button type="button" class="player-mini-pill" data-action="set-player-speed" data-speed="1.5">1.5x</button>
+          <button type="button" class="player-mini-pill" data-action="set-player-speed" data-speed="1.75">1.75x</button>
+          <button type="button" class="player-mini-pill" data-action="set-player-speed" data-speed="2">2x</button>
+        </div>
+
         <div class="player-utility-group">
           <span style="color: var(--text-muted); font-weight: 800;">&#127769; Sleep:</span>
           <button type="button" class="player-mini-pill" data-action="set-sleep-timer" data-minutes="15">15m</button>
@@ -4929,6 +5237,15 @@
                 </div>
               </div>
               <div id="sleepTimerDisplay" style="font-size: 0.76rem; font-weight: 700; color: #7dd3fc; flex-shrink: 0;"></div>
+            </div>
+            <!-- Auto-Play Next in Queue Countdown Overlay -->
+            <div id="upNextOverlay" class="up-next-overlay" role="status" aria-live="polite">
+              <div id="upNextCountdownLabel" class="up-next-label">Up Next in 5s</div>
+              <div id="upNextTitleText" class="up-next-title"></div>
+              <div class="up-next-actions">
+                <button type="button" class="btn btn-primary" style="padding: 6px 12px; font-size: 0.76rem;" data-action="play-up-next-now">&#9654; Play Now</button>
+                <button type="button" class="btn btn-secondary" style="padding: 6px 12px; font-size: 0.76rem;" data-action="cancel-up-next">Cancel</button>
+              </div>
             </div>
           </div>
           <!-- Streamlined Below-Video Expandable Pills (Chapters, Pin, More, Open in YouTube) -->
@@ -4992,6 +5309,10 @@
           <a id="playerMoreChannelLink" href="#" target="_blank" rel="noopener noreferrer" style="color: #7dd3fc;">Browse Full Channel &#8599;</a>
         </div>
         <div id="playerMoreList" class="player-more-list"></div>
+      </div>
+      <!-- Live 3px Mini-Player Playback Progress Bar -->
+      <div id="miniProgressTrack" class="mini-progress-track" aria-hidden="true">
+        <div id="miniProgressFill" class="mini-progress-fill"></div>
       </div>
     </div>
   </div>
@@ -5088,6 +5409,12 @@
         <div id="queueTabsBar" class="queue-tabs-bar" aria-label="Named watch queues"></div>
         <p id="queueSummaryText" class="form-hint" style="margin-bottom: 10px;">Save videos from multiple creators to watch back-to-back tonight.</p>
         <div class="queue-autobuilder-box">
+          <div style="font-size: 0.76rem; font-weight: 800; color: #f9a8d4;">&#9654; Instant Play ("I Have X Minutes" — Auto-Queues &amp; Plays Now)</div>
+          <div class="queue-budget-chips" style="margin-bottom: 8px;">
+            <button type="button" class="cmd-chip" data-action="instant-watch-budget" data-minutes="15">&#9201; Play 15m</button>
+            <button type="button" class="cmd-chip" data-action="instant-watch-budget" data-minutes="30">&#9201; Play 30m</button>
+            <button type="button" class="cmd-chip" data-action="instant-watch-budget" data-minutes="60">&#9201; Play 60m</button>
+          </div>
           <div style="font-size: 0.76rem; font-weight: 800; color: #e9d5ff;">&#129668; Smart Watch-Budget Playlist Builder</div>
           <div class="queue-budget-chips">
             <button type="button" class="cmd-chip" data-action="auto-build-queue" data-minutes="15">Fill 15m</button>
@@ -5380,6 +5707,43 @@
       <div style="display: flex; gap: 8px; justify-content: flex-end; border-top: 1px solid var(--border-subtle); padding-top: 12px;">
         <button type="button" class="btn btn-secondary" data-action="close-pins-drawer">Done</button>
       </div>
+    </div>
+  </div>
+
+  <!-- Quick Mobile Spotlight Search & "I Have X Minutes" Instant Playlist Sheet -->
+  <div id="spotlightSearchModal" class="spotlight-backdrop" role="dialog" aria-modal="true" aria-label="Quick Spotlight Search">
+    <div class="spotlight-sheet">
+      <div class="spotlight-input-row">
+        <input
+          type="search"
+          id="spotlightSearchInput"
+          class="spotlight-input"
+          placeholder="Search creators, titles, >20m, is:breakout..."
+          autocomplete="off"
+          aria-label="Quick search creators and videos"
+        />
+        <button type="button" class="btn btn-secondary" style="padding: 8px 11px; font-size: 0.78rem;" data-action="spotlight-apply-feed" title="Apply this search filter to the main feed">Filter</button>
+        <button type="button" class="player-close-btn" data-action="close-spotlight-search" aria-label="Close quick search">&times;</button>
+      </div>
+
+      <!-- 1-Tap "I Have X Minutes" Instant Auto-Playlist -->
+      <div class="spotlight-instant-bar" aria-label="Instant time-budget watch playlist">
+        <span style="font-size: 0.73rem; font-weight: 800; color: #e9d5ff; white-space: nowrap; flex-shrink: 0;">&#9201; Watch Now:</span>
+        <button type="button" class="spotlight-budget-btn" data-action="instant-watch-budget" data-minutes="15">&#9654; 15 min</button>
+        <button type="button" class="spotlight-budget-btn" data-action="instant-watch-budget" data-minutes="30">&#9654; 30 min</button>
+        <button type="button" class="spotlight-budget-btn" data-action="instant-watch-budget" data-minutes="60">&#9654; 60 min</button>
+      </div>
+
+      <!-- Quick Filter Command Chips -->
+      <div class="spotlight-chips-row" aria-label="Quick search commands">
+        <button type="button" class="cmd-chip" data-action="spotlight-chip" data-cmd="is:unwatched">is:unwatched</button>
+        <button type="button" class="cmd-chip" data-action="spotlight-chip" data-cmd="is:breakout">&#128293; is:breakout</button>
+        <button type="button" class="cmd-chip" data-action="spotlight-chip" data-cmd="<5m">&lt;5m</button>
+        <button type="button" class="cmd-chip" data-action="spotlight-chip" data-cmd=">20m">&gt;20m</button>
+        <button type="button" class="cmd-chip" data-action="spotlight-chip" data-cmd="is:short">is:short</button>
+      </div>
+
+      <div id="spotlightResultsList" class="spotlight-results" aria-live="polite"></div>
     </div>
   </div>
 
@@ -5906,6 +6270,9 @@
           calmTitles: false,
           zeroShorts: false,
           enableSponsorBlock: true,
+          autoSkipSponsors: true,
+          autoPlayNext: true,
+          keepScreenAwake: true,
           enableDeArrow: false,
           vipAutoQueue: false,
           theme: 'slate',
@@ -5956,6 +6323,13 @@
           isToolsOpen: false,
           pushedHistory: false,
           isQueuePlaying: false,
+          isPlaying: true,
+          playbackRate: 1,
+          appliedRateForVideo: false,
+          autoSkippedKeys: {},
+          upNextTimer: null,
+          upNextSecondsLeft: 0,
+          wakeLockSentinel: null,
           currentCreatorId: '',
           currentVideoId: '',
           currentTitle: '',
@@ -6391,6 +6765,9 @@
           calmTitles: Boolean(savedSettings.calmTitles),
           zeroShorts: Boolean(savedSettings.zeroShorts),
           enableSponsorBlock: savedSettings.enableSponsorBlock !== false,
+          autoSkipSponsors: savedSettings.autoSkipSponsors !== false,
+          autoPlayNext: savedSettings.autoPlayNext !== false,
+          keepScreenAwake: savedSettings.keepScreenAwake !== false,
           enableDeArrow: Boolean(savedSettings.enableDeArrow),
           vipAutoQueue: Boolean(savedSettings.vipAutoQueue),
           theme: savedSettings.theme || 'slate',
@@ -7471,8 +7848,10 @@
           interaction: 'Reminder'
         };
         bar.classList.add('visible');
+        const autoSkipOn = Boolean(appState.settings.autoSkipSponsors);
         bar.innerHTML =
           `<span style="font-size: 0.71rem; font-weight: 800; color: #6ee7b7; margin-right: 4px;">&#128737; SponsorBlock:</span>` +
+          `<button type="button" id="sbInlineAutoSkipBtn" class="player-mini-pill ${autoSkipOn ? 'active' : ''}" data-action="toggle-autoskip-sb" style="margin-right: 4px;">Auto-Skip: ${autoSkipOn ? 'ON' : 'OFF'}</button>` +
           segments
             .slice(0, 8)
             .map(
@@ -7483,6 +7862,34 @@
             `
             )
             .join('');
+      }
+
+      function checkSponsorBlockAutoSkip(currentSecs) {
+        if (!appState.settings.enableSponsorBlock || !appState.settings.autoSkipSponsors) return;
+        const vidId = appState.playerState.currentVideoId;
+        if (!vidId) return;
+        const segments = appState.sponsorBlockCache[vidId];
+        if (!Array.isArray(segments) || segments.length === 0) return;
+
+        const autoSkipCats = new Set(['sponsor', 'selfpromo', 'intro']);
+        const labels = { sponsor: 'Sponsor', selfpromo: 'Self-Promo', intro: 'Intro' };
+        for (const seg of segments) {
+          if (!autoSkipCats.has(seg.category)) continue;
+          const key = `${vidId}:${seg.category}:${seg.start}:${seg.end}`;
+          if (appState.playerState.autoSkippedKeys[key]) continue;
+          if (currentSecs >= seg.start && currentSecs < seg.end - 1) {
+            appState.playerState.autoSkippedKeys[key] = true;
+            seekPlayerToSeconds(seg.end);
+            const label = labels[seg.category] || seg.category;
+            showToast(
+              `🛡 Auto-skipped ${label} (${formatSecondsClock(seg.start)} → ${formatSecondsClock(seg.end)})`,
+              () => {
+                seekPlayerToSeconds(seg.start);
+              }
+            );
+            break;
+          }
+        }
       }
 
       /* Feature 10: Dormant / Ghost Channel Detector */
@@ -9393,11 +9800,21 @@
         return true;
       }
 
-      function autoBuildQueueForMinutes(budgetMinutes) {
+      function autoBuildQueueForMinutes(budgetMinutes, { autoPlay = false, replaceQueue = false } = {}) {
         const budgetSecs = Number(budgetMinutes || 0) * 60;
-        if (!budgetSecs) return;
+        if (!budgetSecs) return 0;
 
+        if (replaceQueue) {
+          appState.watchQueue = [];
+        }
         const existingIds = new Set(appState.watchQueue.map((q) => q.videoId));
+        const scoreCandidate = (c) => {
+          let score = 0;
+          if (c.isFavorite) score += 30;
+          if (getBreakoutMetrics(c).isBreakout) score += 25;
+          if (isFreshUpload(c)) score += 18;
+          return score;
+        };
         const candidates = appState.creators
           .filter((c) => !isCreatorSnoozed(c.id) && !isCreatorMutedByKeyword(c) && !appState.watched[c.id])
           .filter((c) => !isVideoDeferred(c.video?.videoId))
@@ -9405,8 +9822,8 @@
           .filter((c) => !(appState.settings.zeroShorts && normalizeFormat(c) === 'short'))
           .filter((c) => normalizeFormat(c) !== 'live' && normalizeFormat(c) !== 'upcoming')
           .sort((a, b) => {
-            const favDiff = (b.isFavorite ? 1 : 0) - (a.isFavorite ? 1 : 0);
-            if (favDiff !== 0) return favDiff;
+            const diff = scoreCandidate(b) - scoreCandidate(a);
+            if (diff !== 0) return diff;
             return compareCreatorsByNewest(a, b);
           });
 
@@ -9426,16 +9843,106 @@
             usedSecs += secs;
             addedCount += 1;
           }
-          if (usedSecs >= budgetSecs * 0.9) break;
+          if (usedSecs >= budgetSecs * 0.92) break;
         }
 
         if (addedCount === 0) {
           showToast(`No unwatched videos fit inside ${budgetMinutes}m right now`);
-          return;
+          return 0;
         }
         persistQueue();
         renderGrid();
-        showToast(`🪄 Added ${addedCount} ${addedCount === 1 ? 'video' : 'videos'} (~${Math.max(1, Math.round(usedSecs / 60))}m) to Queue!`);
+        const minsLabel = Math.max(1, Math.round(usedSecs / 60));
+        if (autoPlay) {
+          closeSpotlightSearch();
+          closeQueueDrawer();
+          showToast(`⏱ Starting ${addedCount}-video playlist (~${minsLabel}m)`);
+          playNextInQueue();
+        } else {
+          showToast(`🪄 Added ${addedCount} ${addedCount === 1 ? 'video' : 'videos'} (~${minsLabel}m) to Queue!`);
+        }
+        return addedCount;
+      }
+
+      function launchInstantWatchBudget(budgetMinutes) {
+        autoBuildQueueForMinutes(budgetMinutes, { autoPlay: true, replaceQueue: true });
+      }
+
+      /* -------------------- Quick Mobile Spotlight Search Sheet -------------------- */
+      function openSpotlightSearch() {
+        const modal = document.getElementById('spotlightSearchModal');
+        const input = document.getElementById('spotlightSearchInput');
+        if (!modal || !input) return;
+        input.value = appState.search || '';
+        modal.classList.add('open');
+        renderSpotlightResults(input.value);
+        setTimeout(() => input.focus(), 60);
+      }
+
+      function closeSpotlightSearch() {
+        document.getElementById('spotlightSearchModal')?.classList.remove('open');
+      }
+
+      function renderSpotlightResults(rawQuery) {
+        const listEl = document.getElementById('spotlightResultsList');
+        if (!listEl) return;
+        const { commands, textQuery } = parseSearchQueryWithCommands(rawQuery);
+        const matches = appState.creators
+          .filter((c) => !isCreatorSnoozed(c.id))
+          .filter((c) => matchesSearchCommands(c, commands))
+          .filter((c) => {
+            if (!textQuery) return true;
+            const hay = [
+              c.name,
+              c.handle,
+              c.category,
+              c.video?.title,
+              c.customVideoTitle,
+              ...(Array.isArray(c.tags) ? c.tags : [])
+            ]
+              .filter(Boolean)
+              .join(' ')
+              .toLowerCase();
+            return hay.includes(textQuery);
+          })
+          .sort((a, b) => {
+            const unwatchedDiff = (appState.watched[a.id] ? 1 : 0) - (appState.watched[b.id] ? 1 : 0);
+            if (unwatchedDiff !== 0) return unwatchedDiff;
+            return compareCreatorsByNewest(a, b);
+          });
+
+        if (matches.length === 0) {
+          listEl.innerHTML = `<div style="padding: 16px; text-align: center; font-size: 0.8rem; color: var(--text-muted);">No matching creators or videos for "${esc(rawQuery)}".</div>`;
+          return;
+        }
+
+        listEl.innerHTML = matches
+          .slice(0, 12)
+          .map((c) => {
+            const title = getEffectiveVideoTitle(c.video?.title || c.name, c.customVideoTitle, c.video?.videoId);
+            const url = getPrimaryVideoUrl(c);
+            const vidId = c.video?.videoId || '';
+            const dur = c.video?.duration || '';
+            const isWatched = Boolean(appState.watched[c.id]);
+            const metaParts = [c.name, dur, c.video?.views, isWatched ? '✓ Watched' : 'Unwatched'].filter(Boolean);
+            return `
+              <div class="spotlight-item">
+                <div class="spotlight-item-meta">
+                  <div class="spotlight-item-title">${esc(title)}</div>
+                  <div class="spotlight-item-sub">${esc(metaParts.join(' • '))}</div>
+                </div>
+                <div style="display: flex; align-items: center; gap: 5px; flex-shrink: 0;">
+                  ${
+                    vidId
+                      ? `<button type="button" class="btn btn-primary" style="padding: 6px 10px; font-size: 0.74rem;" data-action="spotlight-play" data-id="${esc(c.id)}" data-creator-name="${esc(c.name)}" data-video-id="${esc(vidId)}" data-title="${esc(title)}" data-url="${esc(url)}">&#9654; Play</button>`
+                      : ''
+                  }
+                  <button type="button" class="btn btn-secondary" style="padding: 6px 9px; font-size: 0.74rem;" data-action="spotlight-select-creator" data-id="${esc(c.id)}" title="Open this channel's full catalog">Channel</button>
+                </div>
+              </div>
+            `;
+          })
+          .join('');
       }
 
       /* -------------------- Rapid Triage Deck -------------------- */
@@ -10677,7 +11184,16 @@
         appState.playerState.isAudioOnly = Boolean(startAudioOnly);
         appState.playerState.isMinimized = false;
         appState.playerState.wasTheaterBeforeMinimize = false;
+        appState.playerState.isPlaying = true;
+        appState.playerState.autoSkippedKeys = {};
+        appState.playerState.appliedRateForVideo = false;
+        const preferredRate = Number(creator?.playbackSpeed || 1);
+        appState.playerState.playbackRate = [1, 1.25, 1.5, 1.75, 2].includes(preferredRate) ? preferredRate : 1;
+        cancelUpNextCountdown();
         setPlayerToolsOpen(false);
+        syncPlayerFeatureButtons();
+        updateMiniPlayerUI();
+        acquirePlayerWakeLock();
         card.classList.toggle('is-audio-only', appState.playerState.isAudioOnly);
         card.classList.toggle('is-split-notes', appState.playerState.isSplitNotes);
         audioBtn.classList.toggle('active', appState.playerState.isAudioOnly);
@@ -10878,6 +11394,142 @@
         return `https://www.youtube.com/embed/${encodeURIComponent(videoId)}?${params.toString()}`;
       }
 
+      function sendPlayerCommand(func, args = []) {
+        const frameEl = document.getElementById('embeddedPlayerFrame');
+        if (!frameEl || !frameEl.contentWindow) return false;
+        try {
+          frameEl.contentWindow.postMessage(
+            JSON.stringify({ event: 'command', func, args }),
+            '*'
+          );
+          return true;
+        } catch {
+          return false;
+        }
+      }
+
+      function syncPlayerFeatureButtons() {
+        const rate = Number(appState.playerState.playbackRate || 1);
+        const speedBtn = document.getElementById('playerSpeedBtn');
+        if (speedBtn) {
+          speedBtn.innerHTML = `&#9889; ${rate}x`;
+          speedBtn.classList.toggle('active', rate !== 1);
+        }
+        document.querySelectorAll('[data-action="set-player-speed"]').forEach((b) => {
+          b.classList.toggle('active', Number(b.dataset.speed) === rate);
+        });
+        const sbBtn = document.getElementById('toggleAutoSkipSbBtn');
+        if (sbBtn) sbBtn.classList.toggle('active', Boolean(appState.settings.autoSkipSponsors));
+        const sbInline = document.getElementById('sbInlineAutoSkipBtn');
+        if (sbInline) {
+          const on = Boolean(appState.settings.autoSkipSponsors);
+          sbInline.classList.toggle('active', on);
+          sbInline.textContent = `Auto-Skip: ${on ? 'ON' : 'OFF'}`;
+        }
+        const autoNextBtn = document.getElementById('toggleAutoPlayNextBtn');
+        if (autoNextBtn) autoNextBtn.classList.toggle('active', Boolean(appState.settings.autoPlayNext));
+        const wakeBtn = document.getElementById('toggleWakeLockBtn');
+        if (wakeBtn) wakeBtn.classList.toggle('active', Boolean(appState.settings.keepScreenAwake));
+      }
+
+      function setPlayerPlaybackSpeed(rate, notify = true) {
+        const allowed = [1, 1.25, 1.5, 1.75, 2];
+        const parsed = Number(rate || 1);
+        const safeRate = allowed.includes(parsed) ? parsed : 1;
+        appState.playerState.playbackRate = safeRate;
+        appState.playerState.appliedRateForVideo = true;
+        sendPlayerCommand('setPlaybackRate', [safeRate]);
+        syncPlayerFeatureButtons();
+        if (notify) {
+          showToast(`⚡ Playback speed set to ${safeRate}x`);
+        }
+      }
+
+      function updateMiniPlayerUI() {
+        const playBtn = document.getElementById('miniPlayPauseBtn');
+        if (playBtn) {
+          playBtn.innerHTML = appState.playerState.isPlaying ? '&#9208;' : '&#9654;';
+          playBtn.setAttribute('aria-label', appState.playerState.isPlaying ? 'Pause video' : 'Play video');
+        }
+        const fill = document.getElementById('miniProgressFill');
+        if (fill) {
+          const dur = Number(appState.playerState.currentDurationSecs || 0);
+          const cur = Number(appState.playerState.liveCurrentTime || 0);
+          const pct = dur > 0 ? Math.min(100, Math.max(0, (cur / dur) * 100)) : 0;
+          fill.style.width = `${pct.toFixed(1)}%`;
+        }
+      }
+
+      async function acquirePlayerWakeLock() {
+        if (!appState.settings.keepScreenAwake) return;
+        if (typeof navigator === 'undefined' || !navigator.wakeLock || !navigator.wakeLock.request) return;
+        if (document.visibilityState !== 'visible') return;
+        if (appState.playerState.wakeLockSentinel) return;
+        try {
+          const sentinel = await navigator.wakeLock.request('screen');
+          appState.playerState.wakeLockSentinel = sentinel;
+          sentinel.addEventListener('release', () => {
+            if (appState.playerState.wakeLockSentinel === sentinel) {
+              appState.playerState.wakeLockSentinel = null;
+            }
+          });
+        } catch {}
+      }
+
+      async function releasePlayerWakeLock() {
+        const sentinel = appState.playerState.wakeLockSentinel;
+        appState.playerState.wakeLockSentinel = null;
+        if (sentinel) {
+          try {
+            await sentinel.release();
+          } catch {}
+        }
+      }
+
+      document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'visible') {
+          const isOpen = document.getElementById('playerModal')?.classList.contains('open');
+          if (isOpen && appState.playerState.isPlaying && appState.settings.keepScreenAwake) {
+            acquirePlayerWakeLock();
+          }
+        }
+      });
+
+      function cancelUpNextCountdown() {
+        if (appState.playerState.upNextTimer) {
+          clearInterval(appState.playerState.upNextTimer);
+          appState.playerState.upNextTimer = null;
+        }
+        appState.playerState.upNextSecondsLeft = 0;
+        document.getElementById('upNextOverlay')?.classList.remove('visible');
+      }
+
+      function startUpNextCountdown() {
+        cancelUpNextCountdown();
+        if (!appState.settings.autoPlayNext) return;
+        if (!Array.isArray(appState.watchQueue) || appState.watchQueue.length === 0) return;
+        const nextItem = appState.watchQueue[0];
+        if (!nextItem) return;
+
+        appState.playerState.upNextSecondsLeft = 5;
+        const overlay = document.getElementById('upNextOverlay');
+        const label = document.getElementById('upNextCountdownLabel');
+        const titleEl = document.getElementById('upNextTitleText');
+        if (titleEl) titleEl.textContent = `${nextItem.creatorName ? nextItem.creatorName + ' — ' : ''}${nextItem.title || 'Next video'}`;
+        if (label) label.textContent = `Up Next in ${appState.playerState.upNextSecondsLeft}s`;
+        overlay?.classList.add('visible');
+
+        appState.playerState.upNextTimer = setInterval(() => {
+          appState.playerState.upNextSecondsLeft -= 1;
+          if (appState.playerState.upNextSecondsLeft <= 0) {
+            cancelUpNextCountdown();
+            playNextInQueue();
+            return;
+          }
+          if (label) label.textContent = `Up Next in ${appState.playerState.upNextSecondsLeft}s`;
+        }, 1000);
+      }
+
       function mountYouTubeEmbedIframe(embedUrl) {
         const oldFrame = document.getElementById('embeddedPlayerFrame');
         if (!oldFrame) return;
@@ -10895,6 +11547,11 @@
         freshFrame.onload = () => {
           try {
             freshFrame.contentWindow?.postMessage(JSON.stringify({ event: 'listening' }), '*');
+            if (appState.playerState.playbackRate && appState.playerState.playbackRate !== 1) {
+              setTimeout(() => {
+                sendPlayerCommand('setPlaybackRate', [appState.playerState.playbackRate]);
+              }, 700);
+            }
           } catch {}
         };
         oldFrame.replaceWith(freshFrame);
@@ -10904,17 +11561,14 @@
         const safeSec = Math.max(0, Math.floor(Number(targetSeconds || 0)));
         appState.playerState.liveCurrentTime = safeSec;
         appState.playerState.openedAt = Date.now();
+        updateMiniPlayerUI();
         const frameEl = document.getElementById('embeddedPlayerFrame');
         if (!frameEl || !appState.playerState.currentVideoId) return;
         try {
-          frameEl.contentWindow?.postMessage(
-            JSON.stringify({ event: 'command', func: 'seekTo', args: [safeSec, true] }),
-            '*'
-          );
-          frameEl.contentWindow?.postMessage(
-            JSON.stringify({ event: 'command', func: 'playVideo', args: [] }),
-            '*'
-          );
+          sendPlayerCommand('seekTo', [safeSec, true]);
+          sendPlayerCommand('playVideo', []);
+          appState.playerState.isPlaying = true;
+          updateMiniPlayerUI();
         } catch {
           mountYouTubeEmbedIframe(buildYouTubeEmbedUrl(appState.playerState.currentVideoId, safeSec));
         }
@@ -10939,6 +11593,8 @@
           if (msg.event === 'infoDelivery' && msg.info) {
             if (typeof msg.info.currentTime === 'number') {
               appState.playerState.liveCurrentTime = msg.info.currentTime;
+              updateMiniPlayerUI();
+              checkSponsorBlockAutoSkip(msg.info.currentTime);
               const now = Date.now();
               if (appState.playerState.currentVideoId && now - lastPosPersistAt > 5000) {
                 lastPosPersistAt = now;
@@ -10947,6 +11603,35 @@
             }
             if (typeof msg.info.duration === 'number' && msg.info.duration > 0) {
               appState.playerState.currentDurationSecs = msg.info.duration;
+              updateMiniPlayerUI();
+            }
+            if (typeof msg.info.playbackRate === 'number' && msg.info.playbackRate > 0) {
+              if (appState.playerState.appliedRateForVideo && msg.info.playbackRate !== appState.playerState.playbackRate) {
+                appState.playerState.playbackRate = msg.info.playbackRate;
+                syncPlayerFeatureButtons();
+              }
+            }
+            if (typeof msg.info.playerState === 'number') {
+              const st = msg.info.playerState;
+              if (st === 1) {
+                appState.playerState.isPlaying = true;
+                cancelUpNextCountdown();
+                updateMiniPlayerUI();
+                acquirePlayerWakeLock();
+                if (!appState.playerState.appliedRateForVideo && appState.playerState.playbackRate !== 1) {
+                  appState.playerState.appliedRateForVideo = true;
+                  sendPlayerCommand('setPlaybackRate', [appState.playerState.playbackRate]);
+                }
+              } else if (st === 2) {
+                appState.playerState.isPlaying = false;
+                updateMiniPlayerUI();
+                releasePlayerWakeLock();
+              } else if (st === 0) {
+                appState.playerState.isPlaying = false;
+                updateMiniPlayerUI();
+                releasePlayerWakeLock();
+                startUpNextCountdown();
+              }
             }
           }
         } catch {}
@@ -11115,10 +11800,16 @@
         }
         clearPlayerSleepTimer();
         clearPlayerABLoop();
+        cancelUpNextCountdown();
+        releasePlayerWakeLock();
         appState.playerState.isQueuePlaying = false;
         appState.playerState.isMinimized = false;
         appState.playerState.isTheater = false;
         appState.playerState.wasTheaterBeforeMinimize = false;
+        appState.playerState.isPlaying = false;
+        appState.playerState.liveCurrentTime = 0;
+        appState.playerState.currentDurationSecs = 0;
+        updateMiniPlayerUI();
         setPlayerToolsOpen(false);
         collapsePlayerSubDrawers();
         appState.playerState.currentVideoId = '';
@@ -12912,17 +13603,97 @@
           appState.settings.topMenuCollapsed = !appState.settings.topMenuCollapsed;
           persistSettings();
           updateTopMenuCollapsedUI();
-        } else if (action === 'focus-mobile-search') {
-          if (appState.settings.topMenuCollapsed) {
-            appState.settings.topMenuCollapsed = false;
-            persistSettings();
-            updateTopMenuCollapsedUI();
+        } else if (action === 'focus-mobile-search' || action === 'open-spotlight-search') {
+          openSpotlightSearch();
+        } else if (action === 'close-spotlight-search') {
+          closeSpotlightSearch();
+        } else if (action === 'spotlight-chip') {
+          const cmd = actionEl.dataset.cmd || '';
+          const inp = document.getElementById('spotlightSearchInput');
+          if (inp && cmd) {
+            const cur = inp.value.trim();
+            const parts = cur ? cur.split(/\s+/) : [];
+            const idx = parts.findIndex((p) => p.toLowerCase() === cmd.toLowerCase());
+            if (idx >= 0) parts.splice(idx, 1);
+            else parts.push(cmd);
+            inp.value = parts.join(' ');
+            renderSpotlightResults(inp.value);
+            inp.focus();
           }
-          const searchInp = document.getElementById('searchInput');
-          if (searchInp) {
-            searchInp.scrollIntoView({ behavior: 'smooth', block: 'center' });
-            setTimeout(() => searchInp.focus(), 120);
+        } else if (action === 'spotlight-apply-feed') {
+          const val = document.getElementById('spotlightSearchInput')?.value || '';
+          appState.search = val.trim();
+          const mainInp = document.getElementById('searchInput');
+          if (mainInp) mainInp.value = appState.search;
+          closeSpotlightSearch();
+          renderGrid();
+          updateTopMenuCollapsedUI();
+          if (appState.search) showToast(`Filtered feed: "${appState.search}"`);
+        } else if (action === 'spotlight-play') {
+          closeSpotlightSearch();
+          launchVideoPlayback({
+            videoId: actionEl.dataset.videoId,
+            title: actionEl.dataset.title,
+            creatorName: actionEl.dataset.creatorName,
+            externalUrl: actionEl.dataset.url,
+            creatorId: id,
+            forceInApp: true,
+            startAudioOnly: false,
+            isQueueMode: false
+          });
+        } else if (action === 'spotlight-select-creator' && id) {
+          closeSpotlightSearch();
+          appState.selectedAvatarCreatorId = id;
+          renderGrid();
+          loadCreatorCatalogDeepDive(id, false);
+        } else if (action === 'instant-watch-budget') {
+          launchInstantWatchBudget(actionEl.dataset.minutes);
+        } else if (action === 'toggle-player-play-pause') {
+          if (appState.playerState.isPlaying) {
+            sendPlayerCommand('pauseVideo', []);
+            appState.playerState.isPlaying = false;
+            releasePlayerWakeLock();
+          } else {
+            sendPlayerCommand('playVideo', []);
+            appState.playerState.isPlaying = true;
+            acquirePlayerWakeLock();
           }
+          updateMiniPlayerUI();
+        } else if (action === 'cycle-player-speed') {
+          const steps = [1, 1.25, 1.5, 1.75, 2];
+          const curIdx = steps.indexOf(Number(appState.playerState.playbackRate || 1));
+          const nextRate = steps[(curIdx + 1) % steps.length];
+          setPlayerPlaybackSpeed(nextRate, true);
+        } else if (action === 'set-player-speed') {
+          setPlayerPlaybackSpeed(Number(actionEl.dataset.speed || 1), true);
+        } else if (action === 'toggle-autoskip-sb') {
+          appState.settings.autoSkipSponsors = !appState.settings.autoSkipSponsors;
+          persistSettings();
+          syncPlayerFeatureButtons();
+          showToast(appState.settings.autoSkipSponsors ? '🛡 SponsorBlock Auto-Skip ON' : '🛡 SponsorBlock Auto-Skip OFF');
+        } else if (action === 'toggle-autoplay-next') {
+          appState.settings.autoPlayNext = !appState.settings.autoPlayNext;
+          persistSettings();
+          if (!appState.settings.autoPlayNext) cancelUpNextCountdown();
+          syncPlayerFeatureButtons();
+          showToast(appState.settings.autoPlayNext ? '⏭ Auto-Play Next in Queue ON' : '⏭ Auto-Play Next in Queue OFF');
+        } else if (action === 'toggle-wake-lock') {
+          appState.settings.keepScreenAwake = !appState.settings.keepScreenAwake;
+          persistSettings();
+          if (appState.settings.keepScreenAwake) {
+            acquirePlayerWakeLock();
+            showToast('☀️ Keep Screen Awake ON');
+          } else {
+            releasePlayerWakeLock();
+            showToast('☀️ Keep Screen Awake OFF');
+          }
+          syncPlayerFeatureButtons();
+        } else if (action === 'play-up-next-now') {
+          cancelUpNextCountdown();
+          playNextInQueue();
+        } else if (action === 'cancel-up-next') {
+          cancelUpNextCountdown();
+          showToast('Up Next canceled');
         } else if (action === 'append-search-cmd') {
           const cmd = actionEl.dataset.cmd || '';
           const searchInp = document.getElementById('searchInput');
@@ -14757,6 +15528,43 @@
           showNotice(`Dashboard startup error: ${err.message}`, true);
         }
       }
+
+      // Spotlight Search live input, backdrop close, Enter-to-filter & Cmd/Ctrl+K shortcut
+      (function initSpotlightListeners() {
+        const modal = document.getElementById('spotlightSearchModal');
+        const inp = document.getElementById('spotlightSearchInput');
+        if (inp) {
+          inp.addEventListener('input', () => renderSpotlightResults(inp.value));
+          inp.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') {
+              e.preventDefault();
+              appState.search = inp.value.trim();
+              const mainInp = document.getElementById('searchInput');
+              if (mainInp) mainInp.value = appState.search;
+              closeSpotlightSearch();
+              renderGrid();
+              updateTopMenuCollapsedUI();
+            } else if (e.key === 'Escape') {
+              e.preventDefault();
+              closeSpotlightSearch();
+            }
+          });
+        }
+        if (modal) {
+          modal.addEventListener('click', (e) => {
+            if (e.target === modal) closeSpotlightSearch();
+          });
+        }
+        document.addEventListener('keydown', (e) => {
+          if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+            e.preventDefault();
+            if (modal?.classList.contains('open')) closeSpotlightSearch();
+            else openSpotlightSearch();
+          } else if (e.key === 'Escape' && modal?.classList.contains('open')) {
+            closeSpotlightSearch();
+          }
+        });
+      })();
 
       if (document.readyState === 'loading') {
         document.addEventListener('DOMContentLoaded', bootDashboard);
