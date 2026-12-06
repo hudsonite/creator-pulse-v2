@@ -3,6 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="referrer" content="strict-origin-when-cross-origin" />
   <meta name="theme-color" content="#0b0e14" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -2833,13 +2834,66 @@
       display: none !important;
     }
 
-    .player-pin-bar {
+    .player-drawer-pills {
       display: flex;
+      align-items: center;
+      gap: 6px;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: none;
+      padding: 2px 0;
+    }
+
+    .player-drawer-pills::-webkit-scrollbar {
+      display: none;
+    }
+
+    .player-drawer-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 5px 10px;
+      border-radius: 999px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: var(--text-secondary);
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--border-subtle);
+      white-space: nowrap;
+      flex-shrink: 0;
+      transition: all 0.14s ease;
+    }
+
+    .player-drawer-pill:hover,
+    .player-drawer-pill.active {
+      color: #bae6fd;
+      background: rgba(56, 189, 248, 0.16);
+      border-color: rgba(56, 189, 248, 0.45);
+    }
+
+    .player-modal-backdrop.is-minimized .player-drawer-pills {
+      display: none !important;
+    }
+
+    .player-modal-backdrop.is-theater .player-drawer-pills {
+      display: none;
+    }
+
+    .player-modal-backdrop.is-theater .player-modal-card.is-tools-open .player-drawer-pills {
+      display: flex;
+    }
+
+    .player-pin-bar {
+      display: none;
       flex-wrap: wrap;
       gap: 6px;
       align-items: center;
-      padding-top: 4px;
+      padding-top: 6px;
       border-top: 1px solid var(--border-subtle);
+    }
+
+    .player-pin-bar.visible {
+      display: flex;
     }
 
     .player-more-creator {
@@ -3161,6 +3215,7 @@
     [data-theme="light"] .menu-collapse-toggle-btn,
     [data-theme="light"] .card-more-toggle,
     [data-theme="light"] .card-overflow-btn,
+    [data-theme="light"] .player-drawer-pill,
     [data-theme="light"] .backlog-meter-pill {
       background: rgba(15, 23, 42, 0.045);
       color: var(--text-primary);
@@ -4826,6 +4881,7 @@
               id="embeddedPlayerFrame"
               src="about:blank"
               title="YouTube video player"
+              referrerpolicy="strict-origin-when-cross-origin"
               allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
               allowfullscreen
             ></iframe>
@@ -4842,9 +4898,24 @@
               <div id="sleepTimerDisplay" style="font-size: 0.76rem; font-weight: 700; color: #7dd3fc; flex-shrink: 0;"></div>
             </div>
           </div>
+          <!-- Streamlined Below-Video Expandable Pills (Chapters, Pin, More, Open in YouTube) -->
+          <div id="playerDrawerPills" class="player-drawer-pills" aria-label="Video extras">
+            <button type="button" id="togglePlayerChaptersBtn" class="player-drawer-pill" data-action="toggle-player-chapters" aria-expanded="false" style="display: none;">
+              &#128209; Chapters (<span id="playerChaptersCount">0</span>) &#9662;
+            </button>
+            <button type="button" id="togglePlayerPinBarBtn" class="player-drawer-pill" data-action="toggle-player-pin-bar" aria-expanded="false">
+              &#128204; Pin &#9662;
+            </button>
+            <button type="button" id="togglePlayerMoreBtn" class="player-drawer-pill" data-action="toggle-player-more" aria-expanded="false" style="display: none;">
+              &#9654; More (<span id="playerMoreCount">0</span>) &#9662;
+            </button>
+            <a id="playerQuickYouTubeLink" href="#" target="_blank" rel="noopener noreferrer" class="player-drawer-pill" style="margin-left: auto;">
+              YouTube &#8599;
+            </a>
+          </div>
           <!-- Feature 8: SponsorBlock Community Skip Markers -->
           <div id="sponsorBlockBar" class="sponsorblock-bar" aria-label="SponsorBlock skip segments"></div>
-          <!-- Automatic Clickable Video Chapters -->
+          <!-- Automatic Clickable Video Chapters (Collapsed by default) -->
           <div id="playerChaptersBox" class="player-chapters-box" aria-label="Video chapters"></div>
           <!-- Expandable Video Description -->
           <div id="playerDescBox" class="player-desc-box"></div>
@@ -4874,8 +4945,8 @@
         </aside>
       </div>
 
-      <!-- Quick Timestamp & Key-Takeaway Bookmark Pin Bar -->
-      <div class="player-pin-bar">
+      <!-- Quick Timestamp & Key-Takeaway Bookmark Pin Bar (Collapsed by default) -->
+      <div id="playerPinBar" class="player-pin-bar">
         <button type="button" class="player-mini-pill" data-action="fill-pin-current-time" title="Fill current video timestamp">&#9201; Now</button>
         <input type="text" id="pinTimestampInput" class="form-input" style="width: 82px; padding: 6px 8px; font-size: 0.78rem;" placeholder="12:30" aria-label="Timestamp" />
         <input type="text" id="pinNoteInput" class="form-input" style="flex: 1; min-width: 150px; padding: 6px 10px; font-size: 0.78rem;" placeholder="Pin key takeaway or product note to creator card..." aria-label="Bookmark note" />
@@ -10604,6 +10675,8 @@
         }
         document.getElementById('audioOverlayTitle').textContent = `${resolvedCreatorName ? resolvedCreatorName + ' — ' : ''}${title || 'Audio Stream'}`;
         document.getElementById('playerExternalLink').href = resolvedUrl;
+        const quickYtLink = document.getElementById('playerQuickYouTubeLink');
+        if (quickYtLink) quickYtLink.href = resolvedUrl;
 
         const chLink = document.getElementById('playerChannelLink');
         if (creator) {
@@ -10613,11 +10686,14 @@
           chLink.style.display = 'none';
         }
 
+        // Chapters: collapsed by default behind a slim below-video pill
         const chaptersBox = document.getElementById('playerChaptersBox');
+        const chaptersBtn = document.getElementById('togglePlayerChaptersBtn');
+        const chaptersCountEl = document.getElementById('playerChaptersCount');
         const chapters = parseVideoChapters(resolvedDesc);
         if (chaptersBox) {
+          chaptersBox.classList.remove('visible');
           if (chapters.length > 0) {
-            chaptersBox.classList.add('visible');
             chaptersBox.innerHTML =
               `<span style="font-size: 0.72rem; font-weight: 800; color: var(--text-muted); margin-right: 4px;">Chapters:</span>` +
               chapters
@@ -10627,9 +10703,23 @@
                 )
                 .join('');
           } else {
-            chaptersBox.classList.remove('visible');
             chaptersBox.innerHTML = '';
           }
+        }
+        if (chaptersBtn) {
+          chaptersBtn.classList.remove('active');
+          chaptersBtn.setAttribute('aria-expanded', 'false');
+          chaptersBtn.style.display = chapters.length > 0 ? 'inline-flex' : 'none';
+          if (chaptersCountEl) chaptersCountEl.textContent = String(chapters.length);
+        }
+
+        // Pin Moment bar: collapsed by default
+        const pinBarEl = document.getElementById('playerPinBar');
+        const pinBarBtn = document.getElementById('togglePlayerPinBarBtn');
+        if (pinBarEl) pinBarEl.classList.remove('visible');
+        if (pinBarBtn) {
+          pinBarBtn.classList.remove('active');
+          pinBarBtn.setAttribute('aria-expanded', 'false');
         }
 
         const descBox = document.getElementById('playerDescBox');
@@ -10656,10 +10746,15 @@
         appState.playerState.liveCurrentTime = effectiveStartSeconds;
         appState.playerState.openedAt = Date.now();
 
+        // More from Creator: collapsed by default behind a slim below-video pill
         const moreWrap = document.getElementById('playerMoreCreator');
         const moreList = document.getElementById('playerMoreList');
         const moreHeading = document.getElementById('playerMoreHeading');
         const moreChLink = document.getElementById('playerMoreChannelLink');
+        const moreBtn = document.getElementById('togglePlayerMoreBtn');
+        const moreCountEl = document.getElementById('playerMoreCount');
+        let moreCount = 0;
+        if (moreWrap) moreWrap.classList.remove('visible');
         if (creator && moreWrap && moreList) {
           const allRecent = [
             ...(Array.isArray(creator.recentVideos) ? creator.recentVideos : []),
@@ -10671,11 +10766,10 @@
             seen.add(r.videoId);
             return true;
           });
-
+          moreCount = others.length;
           moreHeading.textContent = `More from ${creator.name}`;
           moreChLink.href = buildChannelBaseUrl(creator);
           if (others.length > 0) {
-            moreWrap.classList.add('visible');
             moreList.innerHTML = others
               .map((r) => {
                 const rUrl =
@@ -10702,25 +10796,18 @@
               })
               .join('');
           } else {
-            moreWrap.classList.remove('visible');
+            moreList.innerHTML = '';
           }
-        } else if (moreWrap) {
-          moreWrap.classList.remove('visible');
+        }
+        if (moreBtn) {
+          moreBtn.classList.remove('active');
+          moreBtn.setAttribute('aria-expanded', 'false');
+          moreBtn.style.display = moreCount > 0 ? 'inline-flex' : 'none';
+          if (moreCountEl) moreCountEl.textContent = String(moreCount);
         }
 
-        const startParam = effectiveStartSeconds > 0 ? `&start=${Math.floor(effectiveStartSeconds)}` : '';
-        const originParam =
-          window.location.origin && window.location.origin.startsWith('http')
-            ? `&origin=${encodeURIComponent(window.location.origin)}`
-            : '';
-        const frameEl = document.getElementById('embeddedPlayerFrame');
-        frameEl.src =
-          `https://www.youtube.com/embed/${encodeURIComponent(videoId)}?autoplay=1&rel=0&enablejsapi=1${originParam}${startParam}`;
-        frameEl.onload = () => {
-          try {
-            frameEl.contentWindow?.postMessage(JSON.stringify({ event: 'listening' }), '*');
-          } catch {}
-        };
+        const embedUrl = buildYouTubeEmbedUrl(videoId, effectiveStartSeconds);
+        mountYouTubeEmbedIframe(embedUrl);
         const wasAlreadyOpen = backdrop.classList.contains('open');
         backdrop.classList.add('open');
         if (!wasAlreadyOpen && !appState.playerState.pushedHistory) {
@@ -10736,6 +10823,46 @@
             seekPlayerToSeconds(0);
           });
         }
+      }
+
+      function buildYouTubeEmbedUrl(videoId, startSeconds = 0) {
+        const params = new URLSearchParams({
+          autoplay: '1',
+          playsinline: '1',
+          rel: '0',
+          enablejsapi: '1'
+        });
+        if (window.location.origin && /^https?:\/\//i.test(window.location.origin)) {
+          params.set('origin', window.location.origin);
+          params.set('widget_referrer', window.location.href);
+        }
+        const safeStart = Math.floor(Number(startSeconds || 0));
+        if (safeStart > 0) {
+          params.set('start', String(safeStart));
+        }
+        return `https://www.youtube.com/embed/${encodeURIComponent(videoId)}?${params.toString()}`;
+      }
+
+      function mountYouTubeEmbedIframe(embedUrl) {
+        const oldFrame = document.getElementById('embeddedPlayerFrame');
+        if (!oldFrame) return;
+        const freshFrame = document.createElement('iframe');
+        freshFrame.id = 'embeddedPlayerFrame';
+        freshFrame.title = 'YouTube video player';
+        freshFrame.referrerPolicy = 'strict-origin-when-cross-origin';
+        freshFrame.setAttribute('referrerpolicy', 'strict-origin-when-cross-origin');
+        freshFrame.setAttribute(
+          'allow',
+          'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share'
+        );
+        freshFrame.allowFullscreen = true;
+        freshFrame.src = embedUrl;
+        freshFrame.onload = () => {
+          try {
+            freshFrame.contentWindow?.postMessage(JSON.stringify({ event: 'listening' }), '*');
+          } catch {}
+        };
+        oldFrame.replaceWith(freshFrame);
       }
 
       function seekPlayerToSeconds(targetSeconds) {
@@ -10754,7 +10881,7 @@
             '*'
           );
         } catch {
-          frameEl.src = `https://www.youtube.com/embed/${encodeURIComponent(appState.playerState.currentVideoId)}?autoplay=1&rel=0&enablejsapi=1&start=${safeSec}`;
+          mountYouTubeEmbedIframe(buildYouTubeEmbedUrl(appState.playerState.currentVideoId, safeSec));
         }
       }
 
@@ -10892,6 +11019,19 @@
         }
       }
 
+      function collapsePlayerSubDrawers() {
+        ['playerChaptersBox', 'playerPinBar', 'playerMoreCreator', 'playerDescBox', 'playerCommentsBox'].forEach((id) => {
+          document.getElementById(id)?.classList.remove('visible');
+        });
+        ['togglePlayerChaptersBtn', 'togglePlayerPinBarBtn', 'togglePlayerMoreBtn', 'togglePlayerDescBtn', 'togglePlayerCommentsBtn'].forEach((id) => {
+          const el = document.getElementById(id);
+          if (el) {
+            el.classList.remove('active');
+            el.setAttribute('aria-expanded', 'false');
+          }
+        });
+      }
+
       function setPlayerTheaterMode(enabled) {
         const next = Boolean(enabled);
         appState.playerState.isTheater = next;
@@ -10901,8 +11041,9 @@
           document.getElementById('toggleAudioOnlyBtn')?.classList.remove('active');
         }
         if (next) {
-          // Collapse tools on entering Theater Mode so the video gets full focus
+          // Collapse tools and below-video drawers on entering Theater Mode for pure video focus
           setPlayerToolsOpen(false);
+          collapsePlayerSubDrawers();
         }
         document.getElementById('playerModal')?.classList.toggle('is-theater', next);
         document.getElementById('toggleTheaterBtn')?.classList.toggle('active', next);
@@ -10918,9 +11059,9 @@
         appState.playerState.isMinimized = false;
         appState.playerState.isTheater = false;
         setPlayerToolsOpen(false);
+        collapsePlayerSubDrawers();
         appState.playerState.currentVideoId = '';
-        const frame = document.getElementById('embeddedPlayerFrame');
-        if (frame) frame.src = 'about:blank';
+        mountYouTubeEmbedIframe('about:blank');
         const backdrop = document.getElementById('playerModal');
         if (backdrop) backdrop.classList.remove('open', 'is-minimized', 'is-theater');
         document.getElementById('toggleTheaterBtn')?.classList.remove('active');
@@ -13625,6 +13766,28 @@
           }
         } else if (action === 'toggle-player-tools') {
           setPlayerToolsOpen(!appState.playerState.isToolsOpen);
+        } else if (action === 'toggle-player-chapters') {
+          const box = document.getElementById('playerChaptersBox');
+          if (box) {
+            const isOpen = box.classList.toggle('visible');
+            actionEl.classList.toggle('active', isOpen);
+            actionEl.setAttribute('aria-expanded', String(isOpen));
+          }
+        } else if (action === 'toggle-player-pin-bar') {
+          const bar = document.getElementById('playerPinBar');
+          if (bar) {
+            const isOpen = bar.classList.toggle('visible');
+            actionEl.classList.toggle('active', isOpen);
+            actionEl.setAttribute('aria-expanded', String(isOpen));
+            if (isOpen) document.getElementById('pinNoteInput')?.focus();
+          }
+        } else if (action === 'toggle-player-more') {
+          const more = document.getElementById('playerMoreCreator');
+          if (more) {
+            const isOpen = more.classList.toggle('visible');
+            actionEl.classList.toggle('active', isOpen);
+            actionEl.setAttribute('aria-expanded', String(isOpen));
+          }
         } else if (action === 'exit-theater-mode') {
           setPlayerTheaterMode(false);
         } else if (action === 'toggle-theater-mode') {
