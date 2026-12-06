@@ -5949,6 +5949,7 @@
         lastSyncTimestamp: 0,
         playerState: {
           isTheater: false,
+          wasTheaterBeforeMinimize: false,
           isAudioOnly: false,
           isMinimized: false,
           isSplitNotes: false,
@@ -10675,6 +10676,7 @@
         appState.playerState.isQueuePlaying = Boolean(isQueueMode);
         appState.playerState.isAudioOnly = Boolean(startAudioOnly);
         appState.playerState.isMinimized = false;
+        appState.playerState.wasTheaterBeforeMinimize = false;
         setPlayerToolsOpen(false);
         card.classList.toggle('is-audio-only', appState.playerState.isAudioOnly);
         card.classList.toggle('is-split-notes', appState.playerState.isSplitNotes);
@@ -11082,6 +11084,31 @@
         document.getElementById('toggleTheaterBtn')?.classList.toggle('active', next);
       }
 
+      function setPlayerMinimized(minimized) {
+        const next = Boolean(minimized);
+        const backdrop = document.getElementById('playerModal');
+        const minBtn = document.getElementById('toggleMinimizePlayerBtn');
+        appState.playerState.isMinimized = next;
+        if (next) {
+          appState.playerState.wasTheaterBeforeMinimize = Boolean(appState.playerState.isTheater);
+          appState.playerState.isTheater = false;
+          backdrop?.classList.remove('is-theater');
+          document.getElementById('toggleTheaterBtn')?.classList.remove('active');
+          setPlayerToolsOpen(false);
+          backdrop?.classList.add('is-minimized');
+        } else {
+          backdrop?.classList.remove('is-minimized');
+          if (appState.playerState.wasTheaterBeforeMinimize) {
+            appState.playerState.wasTheaterBeforeMinimize = false;
+            setPlayerTheaterMode(true);
+          }
+        }
+        if (minBtn) {
+          minBtn.classList.toggle('active', next);
+          minBtn.innerHTML = next ? '&#9652; Expand' : '&#9662; Minimize';
+        }
+      }
+
       function closePlayerModal(fromPopstate = false) {
         if (appState.playerState.currentVideoId) {
           savePlaybackPosition(appState.playerState.currentVideoId, getEstimatedCurrentPlayerSeconds());
@@ -11091,6 +11118,7 @@
         appState.playerState.isQueuePlaying = false;
         appState.playerState.isMinimized = false;
         appState.playerState.isTheater = false;
+        appState.playerState.wasTheaterBeforeMinimize = false;
         setPlayerToolsOpen(false);
         collapsePlayerSubDrawers();
         appState.playerState.currentVideoId = '';
@@ -12955,30 +12983,10 @@
           });
         } else if (action === 'expand-minimized-player') {
           if (appState.playerState.isMinimized) {
-            appState.playerState.isMinimized = false;
-            const backdrop = document.getElementById('playerModal');
-            const minBtn = document.getElementById('toggleMinimizePlayerBtn');
-            backdrop?.classList.remove('is-minimized');
-            if (minBtn) {
-              minBtn.classList.remove('active');
-              minBtn.innerHTML = '&#9662; Minimize';
-            }
+            setPlayerMinimized(false);
           }
         } else if (action === 'toggle-minimize-player') {
-          appState.playerState.isMinimized = !appState.playerState.isMinimized;
-          const backdrop = document.getElementById('playerModal');
-          const minBtn = document.getElementById('toggleMinimizePlayerBtn');
-          if (appState.playerState.isMinimized) {
-            appState.playerState.isTheater = false;
-            backdrop.classList.remove('is-theater');
-            document.getElementById('toggleTheaterBtn')?.classList.remove('active');
-            setPlayerToolsOpen(false);
-          }
-          backdrop.classList.toggle('is-minimized', appState.playerState.isMinimized);
-          if (minBtn) {
-            minBtn.classList.toggle('active', appState.playerState.isMinimized);
-            minBtn.innerHTML = appState.playerState.isMinimized ? '&#9652; Expand' : '&#9662; Minimize';
-          }
+          setPlayerMinimized(!appState.playerState.isMinimized);
         } else if (action === 'smart-sync') {
           smartSyncCreators();
         } else if (action === 'refresh-all') {
