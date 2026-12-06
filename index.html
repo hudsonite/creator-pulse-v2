@@ -6004,6 +6004,7 @@
   <div id="pocketBlackoutOverlay" class="pocket-blackout-overlay" role="dialog" aria-modal="true" aria-label="OLED Pocket Dimmer Mode">
     <div id="pocketBlackoutTitle" class="pocket-blackout-title">Audio playing...</div>
     <div class="pocket-blackout-hint">Double-tap anywhere to wake screen</div>
+    <div id="pocketBlackoutPwaHint" style="font-size: 0.68rem; color: rgba(255, 255, 255, 0.16); max-width: 260px; display: none;">Tip: Add to Home Screen via Safari for full edge-to-edge blackout</div>
   </div>
 
   <!-- Toast Notification -->
@@ -10373,8 +10374,12 @@
         const res = await fetch(url.toString());
         const data = await res.json();
         if (!res.ok) {
-          const msg = data?.error?.message || `HTTP ${res.status}`;
-          throw new Error(msg);
+          const rawMsg = String(data?.error?.message || `HTTP ${res.status}`);
+          const cleanMsg = rawMsg.replace(/<[^>]*>/g, '').replace(/\s+/g, ' ').trim();
+          const apiErr = new Error(cleanMsg || `HTTP ${res.status}`);
+          apiErr.status = res.status;
+          apiErr.reason = data?.error?.errors?.[0]?.reason || '';
+          throw apiErr;
         }
         return data;
       }
@@ -12032,7 +12037,18 @@
           appState.commentsCache[vidId] = list;
           renderPlayerComments(vidId);
         } catch (err) {
-          box.innerHTML = `<div style="font-size: 0.78rem; color: #fda4af;">Unable to load comments: ${esc(err.message)}</div>`;
+          const creator = appState.creators.find((c) => c.id === appState.playerState.currentCreatorId);
+          const isLiveVid = Boolean(creator && creator.video?.videoId === vidId && creator.video?.isLive);
+          const isDisabled = err.reason === 'commentsDisabled' || /disabled comments/i.test(String(err.message || ''));
+          if (isLiveVid || isDisabled) {
+            const msg = isLiveVid
+              ? 'Live streams use Live Chat instead of regular comments while live.'
+              : 'Comments are turned off for this video (or it is an active livestream using Live Chat).';
+            box.innerHTML = `<div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;font-size:0.78rem;color:var(--text-secondary);"><span>&#128172; ${esc(msg)}</span><button type="button" class="player-drawer-pill" data-action="open-in-yt-app-now">&#128241; Open in YT App &#8599;</button></div>`;
+          } else {
+            const cleanErr = String(err.message || 'Unknown error').replace(/<[^>]*>/g, '').trim();
+            box.innerHTML = `<div style="font-size: 0.78rem; color: #fda4af;">Unable to load comments: ${esc(cleanErr)}</div>`;
+          }
         }
       }
 
@@ -12158,7 +12174,7 @@
         mountYouTubeEmbedIframe('about:blank');
         const backdrop = document.getElementById('playerModal');
         if (backdrop) backdrop.classList.remove('open', 'is-minimized', 'is-theater');
-        document.getElementById('pocketBlackoutOverlay')?.classList.remove('open');
+        setPocketDimOpen(false);
         document.getElementById('toggleTheaterBtn')?.classList.remove('active');
         if (appState.playerState.pushedHistory) {
           appState.playerState.pushedHistory = false;
@@ -14272,11 +14288,7 @@
             window.open(appState.playerState.currentExternalUrl, '_blank', 'noopener,noreferrer');
           }
         } else if (action === 'open-pocket-dim') {
-          const overlay = document.getElementById('pocketBlackoutOverlay');
-          if (overlay) {
-            overlay.classList.add('open');
-            acquirePlayerWakeLock();
-          }
+          setPocketDimOpen(true);
         } else if (action === 'append-search-cmd') {
           const cmd = actionEl.dataset.cmd || '';
           const searchInp = document.getElementById('searchInput');
@@ -16207,24 +16219,55 @@
       }
       registerPwaServiceWorker();
 
-      // OLED Pocket Blackout Dimmer: double-tap (or Escape) wakes screen safely while blocking stray pocket taps
+      // OLED Pocket Blackout Dimmer: tints browser chrome black, tries fullscreen where supported, double-tap wakes screen
+      function setPocketDimOpen(isOpen) {
+        const overlay = document.getElementById('pocketBlackoutOverlay');
+        if (!overlay) return;
+        const next = Boolean(isOpen);
+        overlay.classList.toggle('open', next);
+        const themeColorMeta = document.querySelector('meta[name="theme-color"]');
+        if (next) {
+          if (themeColorMeta) themeColorMeta.setAttribute('content', '#000000');
+          const pwaHint = document.getElementById('pocketBlackoutPwaHint');
+          const isStandalone = Boolean(
+            window.navigator.standalone ||
+            (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches)
+          );
+          if (pwaHint) pwaHint.style.display = isStandalone ? 'none' : 'block';
+          acquirePlayerWakeLock();
+          try {
+            if (document.documentElement.requestFullscreen && !document.fullscreenElement) {
+              document.documentElement.requestFullscreen().catch(() => {});
+            }
+          } catch {}
+        } else {
+          applyAppearanceSettings();
+          try {
+            if (document.fullscreenElement && document.exitFullscreen) {
+              document.exitFullscreen().catch(() => {});
+            }
+          } catch {}
+        }
+      }
+
       (function initPocketBlackoutListener() {
         const overlay = document.getElementById('pocketBlackoutOverlay');
         if (!overlay) return;
         let lastTapAt = 0;
-        const wake = () => overlay.classList.remove('open');
         overlay.addEventListener('click', () => {
           const now = Date.now();
           if (now - lastTapAt < 420) {
             lastTapAt = 0;
-            wake();
+            setPocketDimOpen(false);
           } else {
             lastTapAt = now;
           }
         });
         document.addEventListener('keydown', (e) => {
-          if (e.key === 'Escape' && overlay.classList.contains('open')) wake();
+          if (e.key === 'Escape' && overlay.classList.contains('open')) setPocketDimOpen(false);
         });
+        // Enable CSS :active press states on iOS WebKit (Safari & Edge)
+        document.addEventListener('touchstart', () => {}, { passive: true });
       })();
 
       if (document.readyState === 'loading') {
