@@ -4421,6 +4421,13 @@
       background: rgba(245, 158, 11, 0.18);
       color: #fcd34d;
       border: 1px solid rgba(245, 158, 11, 0.45);
+      cursor: pointer;
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+
+    .offline-pill:hover {
+      background: rgba(245, 158, 11, 0.28);
+      border-color: rgba(245, 158, 11, 0.7);
     }
 
     .offline-pill.visible {
@@ -4734,9 +4741,9 @@
             <span class="status-dot"></span>
             <span id="apiStatusText">Starter Feed</span>
           </span>
-          <span id="offlineStatusBadge" class="offline-pill" title="Offline cached reading mode active">
-            &#128225; Offline — Cached View
-          </span>
+          <button type="button" id="offlineStatusBadge" class="offline-pill" data-action="retry-online-check" title="Click to re-check internet connection">
+            &#128225; Offline — Cached View &#8635;
+          </button>
           <span id="ecoGuardBadge" class="eco-guard-pill" title="Quota Budget Guard paused background auto-refresh">
             &#127807; Eco Guard
           </span>
@@ -7401,10 +7408,58 @@
         } catch {}
       }
 
-      function updateOnlineStatusUI() {
-        appState.isOffline = typeof navigator !== 'undefined' ? !navigator.onLine : false;
+      let connectivityProbePromise = null;
+
+      function setOfflineState(isOffline) {
+        const next = Boolean(isOffline);
+        appState.isOffline = next;
         const badge = document.getElementById('offlineStatusBadge');
-        if (badge) badge.classList.toggle('visible', appState.isOffline);
+        if (badge) badge.classList.toggle('visible', next);
+      }
+
+      function markAppOnline() {
+        if (appState.isOffline) {
+          setOfflineState(false);
+        }
+      }
+
+      function updateOnlineStatusUI() {
+        const browserOffline = typeof navigator !== 'undefined' ? !navigator.onLine : false;
+        setOfflineState(browserOffline);
+      }
+
+      async function verifyConnectivity(forceProbe = false) {
+        if (!forceProbe && typeof navigator !== 'undefined' && navigator.onLine && !appState.isOffline) {
+          return true;
+        }
+        if (typeof window === 'undefined' || !/^https?:$/i.test(window.location.protocol)) {
+          const online = typeof navigator === 'undefined' ? true : Boolean(navigator.onLine);
+          setOfflineState(!online);
+          return online;
+        }
+        if (connectivityProbePromise) return connectivityProbePromise;
+        connectivityProbePromise = (async () => {
+          const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
+          const timer = controller ? setTimeout(() => controller.abort(), 3500) : null;
+          try {
+            const res = await fetch(`./manifest.webmanifest?_ping=${Date.now()}`, {
+              cache: 'no-store',
+              signal: controller ? controller.signal : undefined
+            });
+            const ct = (res.headers.get('content-type') || '').toLowerCase();
+            // Reject HTML fallback responses that an older Service Worker might serve while genuinely offline
+            const online = Boolean(res.ok && !ct.includes('text/html'));
+            setOfflineState(!online);
+            return online;
+          } catch {
+            setOfflineState(true);
+            return false;
+          } finally {
+            if (timer) clearTimeout(timer);
+            connectivityProbePromise = null;
+          }
+        })();
+        return connectivityProbePromise;
       }
 
       /* -------------------- Feature 47: Cross-Device Sync via Private GitHub Gist -------------------- */
@@ -7700,8 +7755,11 @@
 
       async function pushStateToGist(silent = false) {
         if (appState.isOffline) {
-          if (!silent) showToast('Offline — Gist sync paused until reconnected');
-          return;
+          const onlineNow = !silent ? await verifyConnectivity(true) : false;
+          if (!onlineNow) {
+            if (!silent) showToast('Offline — Gist sync paused until reconnected');
+            return;
+          }
         }
         const token = (document.getElementById('gistTokenInput')?.value || appState.settings.gistToken || '').trim();
         let gistId = (document.getElementById('gistIdInput')?.value || appState.settings.gistId || '').trim();
@@ -7807,8 +7865,11 @@
       async function pullStateFromGist(silent = false, options = {}) {
         const { useEtag = false, reason = 'manual' } = options || {};
         if (appState.isOffline) {
-          if (!silent) showToast('Offline — cannot pull from GitHub Gist');
-          return { status: 'offline' };
+          const onlineNow = !silent ? await verifyConnectivity(true) : false;
+          if (!onlineNow) {
+            if (!silent) showToast('Offline — cannot pull from GitHub Gist');
+            return { status: 'offline' };
+          }
         }
         const token = (document.getElementById('gistTokenInput')?.value || appState.settings.gistToken || '').trim();
         const gistId = (document.getElementById('gistIdInput')?.value || appState.settings.gistId || '').trim();
@@ -10372,6 +10433,7 @@
           }
         });
         const res = await fetch(url.toString());
+        markAppOnline();
         const data = await res.json();
         if (!res.ok) {
           const rawMsg = String(data?.error?.message || `HTTP ${res.status}`);
@@ -10810,11 +10872,13 @@
 
       async function syncCreatorsSubset(targetCreators, label = 'All Creators', silent = false) {
         if (appState.isOffline || (typeof navigator !== 'undefined' && !navigator.onLine)) {
-          updateOnlineStatusUI();
-          if (!silent) {
-            showToast('📡 Offline — browsing cached feed, notes, bookmarks & digest');
+          const onlineNow = await verifyConnectivity(true);
+          if (!onlineNow) {
+            if (!silent) {
+              showToast('📡 Offline — browsing cached feed, notes, bookmarks & digest');
+            }
+            return;
           }
-          return;
         }
         if (!hasActiveApiKey()) {
           if (!silent) {
@@ -14289,6 +14353,17 @@
           }
         } else if (action === 'open-pocket-dim') {
           setPocketDimOpen(true);
+        } else if (action === 'retry-online-check') {
+          showToast('🔄 Checking internet connection...');
+          verifyConnectivity(true).then((onlineNow) => {
+            if (onlineNow) {
+              showToast('🌐 Back online! Syncing latest updates...');
+              triggerGistAutoPull('online');
+              if (hasActiveApiKey()) syncAllCreators(true, false);
+            } else {
+              showToast('📡 Still offline — check your network connection');
+            }
+          });
         } else if (action === 'append-search-cmd') {
           const cmd = actionEl.dataset.cmd || '';
           const searchInp = document.getElementById('searchInput');
@@ -15848,14 +15923,29 @@
         } catch {}
       }
       window.addEventListener('online', () => {
-        updateOnlineStatusUI();
+        setOfflineState(false);
         showToast('🌐 Back online!');
         triggerGistAutoPull('online');
       });
-      window.addEventListener('offline', () => {
-        updateOnlineStatusUI();
-        showToast('📡 Offline — switched to cached reading view');
+      window.addEventListener('offline', async () => {
+        const actuallyOnline = await verifyConnectivity(true);
+        if (!actuallyOnline) {
+          showToast('📡 Offline — switched to cached reading view');
+        }
       });
+      const recheckIfMarkedOffline = () => {
+        if (document.visibilityState === 'hidden') return;
+        if (appState.isOffline) {
+          verifyConnectivity(true).then((onlineNow) => {
+            if (onlineNow) {
+              showToast('🌐 Back online!');
+              triggerGistAutoPull('online');
+            }
+          });
+        }
+      };
+      window.addEventListener('focus', recheckIfMarkedOffline);
+      document.addEventListener('visibilitychange', recheckIfMarkedOffline);
 
       /* -------------------- Drag-and-Drop Card Reordering (Desktop + Touch) -------------------- */
       const grid = document.getElementById('creatorsGrid');
@@ -16102,6 +16192,10 @@
           renderGrid();
           setupAutoRefreshTimer();
           checkArmedPremiereReminders();
+
+          if (appState.isOffline) {
+            await verifyConnectivity(true);
+          }
 
           setupGistBackgroundSync();
           // Optimization 5: Wait for startup Gist pull first so recently synced feeds from another device skip YouTube API calls

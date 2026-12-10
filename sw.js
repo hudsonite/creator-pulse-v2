@@ -1,5 +1,5 @@
 /* CreatorPulse v2 Offline-First App Shell Service Worker */
-const CACHE_VERSION = 'creatorpulse-v2-shell-v1';
+const CACHE_VERSION = 'creatorpulse-v2-shell-v2';
 const THUMB_CACHE = 'creatorpulse-v2-thumbs-v1';
 const APP_SHELL_ASSETS = [
   './',
@@ -50,8 +50,9 @@ self.addEventListener('fetch', (event) => {
 
   const url = new URL(req.url);
 
-  // Never intercept API or video playback requests
+  // Never intercept connectivity probes, API calls, or video playback requests
   if (
+    url.searchParams.has('_ping') ||
     url.hostname.includes('googleapis.com') ||
     url.hostname.includes('api.github.com') ||
     url.hostname.includes('sponsor.ajay.app') ||
